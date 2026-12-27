@@ -1,0 +1,829 @@
+.formblock .L {
+  background: #482a35;
+  color: #ff8c9e;
+}
+.sourced {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  font-size: 12px;
+  padding: 12px 22px;
+  color: #aab8cf;
+  border-bottom: 1px solid var(--line);
+}
+.initialpic,
+.pin .initialpic {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 40px;
+  height: 40px;
+  background: #344563;
+  color: #d7e8ff;
+  border-radius: 50%;
+  font-size: 12px;
+  font-weight: 650;
+}
+.portrait .initialpic {
+  margin: 12px auto 0;
+}
+.srow span.initialpic {
+  justify-content: center;
+}
+.benchname {
+  min-width: 0;
+  text-overflow: ellipsis;
+  overflow: hidden;
+}
+.bench .condition {
+  flex-shrink: 0;
+}
+.bench h3.reserves {
+  border-top: 1px solid var(--line);
+  margin: 12px 0;
+  padding-top: 16px;
+  grid-column: 1/-1;
+}
+.club .benchscroll {
+  overflow-x: hidden;
+}
+@media (min-width: 901px) and (min-aspect-ratio: 1/1) {
+  .clubcontent.subTactics {
+    height: max(700px, calc(100dvh - var(--ht)));
+    min-height: 0;
+  }
+  .tacgrid {
+    grid-template-rows: minmax(0, 1fr);
+  }
+  .instructions {
+    gap: clamp(8px, 1.42vh, 18px);
+  }
+  .club .tacgrid {
+    grid-template-columns: clamp(200px, 21%, 340px) minmax(0, 1fr) clamp(
+        222px,
+        23%,
+        350px
+      );
+  }
+}
+@media (min-width: 1051px) and (max-width: 1220px) {
+  .club .tacgrid .bench,
+  .club .instructions {
+    padding-inline: 11px;
+  }
+  .club .pin span {
+    font-size: 10px;
+    padding: 5px;
+  }
+  .club .pinrole {
+    font-size: 9px;
+  }
+}
+.modebar {
+  padding: 4px;
+  display: flex;
+  background: #0d131e;
+  gap: 4px;
+  border: 1px solid #293345;
+  border-radius: 9px;
+}
+.modebar button {
+  height: 30px;
+  font-size: 12px;
+  flex: 1;
+  color: #a5b3c9;
+  border-radius: 6px;
+}
+.modebar button:hover {
+  color: white;
+}
+.modebar .chosen {
+  color: #91bdff;
+  background: #21385c;
+}
+.rolehint {
+  font-size: 12px;
+  line-height: 1.55;
+}
+.pinrole {
+  position: absolute;
+  top: calc(100% + 1px);
+  font-size: 10px;
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: #11272ddb;
+  color: #cce9e3;
+  pointer-events: none;
+}
+.pin.selected .pinrole {
+  background: #326ce6;
+  color: white;
+}
+.pin > span:not(.initialpic) {
+  max-width: 125px;
+  overflow: hidden;
+}
+.instructions select {
+  color: #e8efff;
+  font-family: inherit;
+}
+.instructions .control {
+  font-size: 12px;
+}
+.instructions .popup {
+  right: auto;
+  left: 0;
+}
+.instructions .popup button {
+  font-size: 12px;
+}
+.rolebio,
+.autoRow,
+.watchlist,
+.threshold,
+.record,
+.staffactions,
+.speeches button,
+.teamfaces,
+.interval .paneltop strong,
+.hurt,
+.reporttitle {
+  display: flex;
+  align-items: center;
+}
+.rolebio {
+  gap: 8px;
+  font-size: 13px;
+  margin: 0 0 15px;
+  color: #8ab9ff;
+}
+.hurt {
+  color: #ff8790;
+  font-size: 12px;
+  gap: 5px;
+}
+.tile .hurt {
+  font-size: 10px;
+  margin: auto;
+}
+.tile .hurt svg {
+  height: 13px;
+  width: 13px;
+}
+.staffbtn svg,
+.reporttitle svg,
+.intervalReport h3 svg {
+  color: #75a7ff;
+}
+.staffgrid {
+  display: grid;
+  grid-template-columns: 1fr 1.15fr;
+  align-items: start;
+  gap: 16px;
+}
+.dialog:has(.staffgrid) {
+  width: min(920px, 95vw);
+}
+.dialog .staffgrid {
+  padding: 18px;
+  overflow: auto;
+  background: #0f151f;
+  border-radius: 0 0 12px 12px;
+}
+.staffgrid .paneltop {
+  height: 55px;
+  padding: 0 20px;
+}
+.staffgrid .staffbody {
+  padding: 4px 20px 20px;
+}
+.staffgrid .panel {
+  min-width: 0;
+}
+.staffgrid small,
+.talkmemory small {
+  line-height: 1.55;
+}
+.autoRow {
+  width: 100%;
+  height: 55px;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--line);
+}
+.autoRow i {
+  position: relative;
+  width: 37px;
+  height: 21px;
+  border-radius: 15px;
+  background: #4f5c73;
+  transition: background 0.15s;
+}
+.autoRow i:after {
+  content: '';
+  position: absolute;
+  left: 3px;
+  top: 3px;
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  background: white;
+  transition: transform 0.2s;
+}
+.autoRow[aria-checked='true'] i {
+  background: #387ffe;
+}
+.autoRow[aria-checked='true'] i:after {
+  transform: translateX(16px);
+}
+.threshold {
+  margin: 18px 0 12px;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 13px;
+  flex-wrap: wrap;
+}
+.threshold b {
+  color: #90baff;
+}
+.threshold input {
+  width: 100%;
+  margin: 0;
+  accent-color: #478dff;
+  cursor: pointer;
+}
+.watchlist,
+.talkmemory {
+  padding: 14px;
+  background: #202b3e;
+  border: 1px solid #2e405b;
+  margin-top: 18px;
+  border-radius: 9px;
+  gap: 13px;
+  font-size: 13px;
+}
+.watchlist svg {
+  color: #f9b960;
+}
+.watchlist small,
+.record small,
+.talkmemory small {
+  margin-top: 4px;
+}
+.record {
+  font-size: 13px;
+  gap: 10px;
+  padding: 14px 0 0;
+}
+.record svg {
+  color: #55daa0;
+}
+.talkmemory {
+  margin: 0 20px 18px;
+}
+.staffactions {
+  gap: 12px;
+  justify-content: space-between;
+  padding: 15px 20px;
+  border-top: 1px solid var(--line);
+}
+.staffactions .primary,
+.staffactions .control {
+  height: 37px;
+  width: auto;
+}
+.feedback {
+  display: grid;
+  gap: 20px;
+  padding: 20px;
+}
+.feedback > div {
+  display: flex;
+  gap: 12px;
+}
+.feedback > div:first-child > svg,
+.feedback > div:first-child h3 {
+  color: #54dca1;
+}
+.feedback > div:nth-child(2) > svg,
+.feedback > div:nth-child(2) h3 {
+  color: #ffbd66;
+}
+.feedback > div > div > p {
+  display: block;
+  color: #bbc8dc;
+  font-size: 13px;
+  margin-top: 7px;
+  line-height: 1.54;
+  padding: 0;
+}
+.reporttitle {
+  margin-top: 20px;
+}
+.timeline .feedback {
+  padding: 16px 0;
+  border-bottom: 1px solid var(--line);
+}
+.interval {
+  width: min(670px, 94vw);
+  max-height: 94dvh;
+  overflow: auto;
+  scrollbar-width: thin;
+  background:
+    radial-gradient(ellipse at 50% 0%, #233758, transparent 55%), #151c2a;
+  box-shadow: 0 12px 80px #040914bd;
+}
+.interval .paneltop {
+  height: 58px;
+  padding: 0 22px;
+  background: #141d2bbb;
+}
+.interval .paneltop strong {
+  font-size: 12px;
+  gap: 10px;
+  color: #c5d1e5;
+}
+.interval .paneltop b {
+  font-size: 17px;
+  color: white;
+}
+.talkbody {
+  padding: 0 24px 20px;
+}
+.teamfaces {
+  height: clamp(80px, 13vh, 124px);
+  justify-content: center;
+  overflow: hidden;
+  mask-image: linear-gradient(black 80%, transparent);
+  margin: 7px 0 16px;
+}
+.teamfaces div {
+  height: 100%;
+  flex: 0 0 18%;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+}
+.teamfaces div:first-child,
+.teamfaces div:last-child {
+  opacity: 0.82;
+  height: 84%;
+  align-self: end;
+}
+.teamfaces div:nth-child(3) {
+  position: relative;
+  z-index: 2;
+  transform: scale(1.13) translateY(3%);
+}
+.teamfaces img {
+  height: 132%;
+  filter: drop-shadow(0 3px 6px #0a111f60);
+}
+.talkbody > h2 {
+  font-size: 20px;
+  justify-content: center;
+  text-align: center;
+  margin: 10px 0 18px;
+}
+.speeches {
+  display: grid;
+  gap: 8px;
+}
+.speeches button {
+  background: #202b3e;
+  border: 1px solid #344057;
+  border-radius: 9px;
+  white-space: normal;
+  text-align: left;
+  gap: 12px;
+  padding: 13px 15px;
+  justify-content: space-between;
+}
+.speeches b {
+  font-size: 13px;
+  flex: 0 0 115px;
+  color: #99bfff;
+}
+.speeches span {
+  font-size: 13px;
+  line-height: 1.45;
+  color: #d2dced;
+  font-weight: 445;
+  flex: 1;
+}
+.speeches svg {
+  color: #7397c8;
+}
+.speeches button:hover {
+  background: #293e60;
+  border-color: #5090f9;
+}
+.intervalReport {
+  margin: 20px 0;
+  padding-top: 17px;
+  border-top: 1px solid var(--line);
+}
+.intervalReport .feedback {
+  padding: 13px 0 0;
+  grid-template-columns: 1fr 1fr;
+}
+.intervalReport .feedback > div {
+  gap: 7px;
+}
+.intervalReport .feedback p {
+  font-size: 12px;
+  line-height: 1.45;
+}
+.intervalReport .feedback h3 {
+  font-size: 13px;
+}
+.talkbody > .bare {
+  display: flex;
+  margin: auto;
+  font-size: 12px;
+  white-space: normal;
+}
+.talkbody > .primary {
+  width: 100%;
+  height: 43px;
+}
+.reaction {
+  display: grid;
+  gap: 12px;
+  text-align: center;
+  line-height: 1.5;
+  padding: 20px;
+  border: 1px solid #2d4363;
+  border-radius: 9px;
+  background: #1a293e;
+}
+.reaction small {
+  color: #63dfa6;
+}
+.finalReport {
+  padding: 20px;
+  overflow: auto;
+}
+.finalReport h2 {
+  justify-content: center;
+  font-size: 20px;
+}
+.finalReport .control {
+  margin-top: 10px;
+  width: 100%;
+}
+.dialog .timeline {
+  padding-bottom: 12px;
+}
+.event > div {
+  line-height: 1.3;
+}
+aside .event {
+  font-size: 12px;
+  gap: 8px;
+}
+@media (max-width: 1300px) {
+  .app header {
+    gap: 22px;
+  }
+  .app nav {
+    gap: 17px;
+  }
+  .app .tools {
+    gap: 6px;
+  }
+  .app .staffbtn,
+  .app .clubmenu {
+    padding-inline: 8px;
+  }
+}
+@media (max-width: 1160px) {
+  .app nav svg {
+    display: none;
+  }
+  .app .staffbtn span {
+    display: none;
+  }
+  .app .tools .divider {
+    display: none;
+  }
+}
+@media (max-width: 950px) {
+  .app header {
+    gap: 12px;
+  }
+  .app nav {
+    gap: 10px;
+  }
+  .app .clubmenu span {
+    display: none;
+  }
+  .staffgrid .paneltop,
+  .staffgrid .staffbody {
+    padding-inline: 13px;
+  }
+  .staffgrid .paneltop h2 {
+    font-size: 14px;
+  }
+  .staffgrid .paneltop small {
+    font-size: 11px;
+  }
+}
+@media (max-width: 900px), (max-aspect-ratio: 1/1) {
+  .modebar,
+  .rolehint {
+    grid-column: 1/-1;
+  }
+  .pinrole {
+    font-size: 9px;
+  }
+  .tacgrid .benchscroll {
+    max-height: 460px;
+  }
+}
+@media (max-width: 830px) {
+  .app .logo {
+    font-size: 18px;
+  }
+  .app header {
+    gap: 5px;
+  }
+  .app .tools {
+    gap: 2px;
+  }
+  .app nav {
+    gap: 8px;
+  }
+  .app .clubmenu,
+  .app .staffbtn {
+    width: 29px;
+    height: 30px;
+    padding: 0;
+  }
+  .app .speed .control {
+    min-width: 37px;
+    gap: 3px;
+    padding: 0;
+  }
+}
+@media (max-width: 740px) {
+  .app header {
+    gap: 0;
+  }
+  .app .tools {
+    gap: 6px;
+  }
+  .app .clubmenu span {
+    display: inline;
+  }
+  .app .clubmenu {
+    width: auto;
+    padding-inline: 8px;
+  }
+  .app .staffbtn {
+    width: 32px;
+  }
+  .club .sourced {
+    padding: 10px 14px;
+    font-size: 11px;
+  }
+  .club .listbar .mailfilters button {
+    font-size: 11px;
+    padding: 8px;
+  }
+  .staffgrid {
+    grid-template-columns: 1fr;
+  }
+  .dialog .staffgrid {
+    padding: 10px;
+  }
+  .staffactions {
+    padding: 12px;
+  }
+  .talkbody {
+    padding: 0 14px 15px;
+  }
+  .talkbody > h2 {
+    font-size: 17px;
+  }
+  .interval .paneltop {
+    padding: 0 13px;
+  }
+  .interval .paneltop h2 {
+    font-size: 14px;
+  }
+  .interval .paneltop strong {
+    font-size: 10px;
+    gap: 5px;
+  }
+  .interval .paneltop b {
+    font-size: 14px;
+  }
+  .teamfaces {
+    height: 74px;
+  }
+  .teamfaces img {
+    height: 113%;
+  }
+  .speeches button {
+    display: grid;
+    grid-template-columns: 1fr 16px;
+    gap: 4px;
+    padding: 10px;
+  }
+  .speeches svg {
+    grid-column: 2;
+    grid-row: 1/3;
+  }
+  .speeches span {
+    font-size: 12px;
+    line-height: 1.35;
+  }
+  .intervalReport .feedback {
+    grid-template-columns: 1fr;
+    gap: 13px;
+  }
+  .intervalReport .feedback p + p {
+    display: none;
+  }
+  .pinrole {
+    font-size: 9px;
+    white-space: normal;
+  }
+  .club .tacgrid .benchscroll {
+    max-height: 355px;
+  }
+  .srow span.initialpic {
+    display: none;
+  }
+}
+@media (max-width: 430px) {
+  .app .tools {
+    gap: 3px;
+  }
+  .app .logo img {
+    display: none;
+  }
+  .app .logo {
+    font-size: 17px;
+  }
+  .app .clubmenu {
+    padding-inline: 5px;
+  }
+  .club .listbar .mailfilters {
+    width: 100%;
+    gap: 1px;
+  }
+  .club .listbar .mailfilters button {
+    padding-inline: 4px;
+  }
+  .interval .paneltop svg {
+    display: none;
+  }
+}
+@media (max-width: 370px) {
+  .app .clubmenu span {
+    display: none;
+  }
+  .app .clubmenu {
+    width: 30px;
+  }
+  .app .staffbtn {
+    width: 27px;
+  }
+  .interval .paneltop strong {
+    font-size: 0;
+  }
+}
+.toast {
+  max-width: 94vw;
+  white-space: normal;
+  text-align: center;
+  pointer-events: none;
+}
+@media (min-width: 1051px) and (max-height: 790px) {
+  .club .menuGroup {
+    margin-top: 16px;
+  }
+  .club .menuGroup button {
+    height: 39px;
+  }
+}
+/* Stamina on the tactics board and in the list of substitutes */
+.pinlegs {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-weight: 620;
+  font-variant-numeric: tabular-nums;
+  color: #64dca6;
+}
+.pinlegs svg {
+  width: 9px;
+  height: 9px;
+  stroke-width: 0;
+}
+.pinlegs.mid {
+  color: #ffc86d;
+}
+.pinlegs.low {
+  color: #ff9dac;
+}
+.pin.selected .pinlegs {
+  background: #11272ddb;
+}
+.pin.selected .pinlegs.good {
+  color: #64dca6;
+}
+.legs {
+  margin-left: auto;
+  flex: none;
+  display: grid;
+  justify-items: end;
+  gap: 2px;
+}
+.legs small {
+  font-size: 10px;
+  white-space: nowrap;
+}
+@media (max-width: 740px) {
+  .benchscroll {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+  .bench .lineup {
+    width: 100%;
+    min-width: 0;
+    gap: 6px;
+  }
+  .benchname {
+    flex: 1;
+    white-space: nowrap;
+  }
+}
+@media (max-width: 385px) {
+  .benchscroll {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.pin.selected .pinlegs.mid {
+  color: #ffc86d;
+}
+.pin.selected .pinlegs.low {
+  color: #ff9dac;
+}
+
+/* Square photographs are shown round. The supplied cut-outs keep their own shape. */
+.pin img.snap {
+  width: clamp(38px, 5.4vh, 58px);
+  height: clamp(38px, 5.4vh, 58px);
+  border-radius: 50%;
+  object-fit: cover;
+  object-position: center;
+  border: 1.5px solid #ffffff59;
+  margin-bottom: 2px;
+}
+.portrait img.snap {
+  position: static;
+  transform: none;
+  display: block;
+  width: auto;
+  height: 74%;
+  aspect-ratio: 1;
+  margin: 11px auto 0;
+  border-radius: 50%;
+  object-fit: cover;
+}
+.lineup img.snap {
+  object-fit: cover;
+}
+.teamfaces img.snap {
+  width: clamp(58px, 9vh, 84px);
+  height: clamp(58px, 9vh, 84px);
+  margin-top: 6px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+.profile img.snap {
+  width: 74px;
+  height: 74px;
+  margin-bottom: 6px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+.photocredit {
+  display: block;
+  font-size: 11px;
+  overflow-wrap: anywhere;
+}
+.photocredit a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+@media (max-width: 740px) {
+  .teamfaces img.snap {
+    width: 52px;
+    height: 52px;
+  }
+}

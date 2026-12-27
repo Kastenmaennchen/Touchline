@@ -1,0 +1,8 @@
+.touchline-public
+node_modules/
+game/dist/
+.DS_Store
+*.zip
+.env*
+.claude/
+tools/squads/cache/

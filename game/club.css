@@ -1,0 +1,1418 @@
+.clubmenu {
+  color: #dfe9ff;
+}
+.club {
+  --side: clamp(207px, 16.3vw, 280px);
+  --pad: clamp(18px, 2.1vw, 40px);
+  --g: clamp(15px, 1.4vw, 27px);
+  --ht: clamp(76px, 9vh, 108px);
+  min-height: 100dvh;
+  background:
+    radial-gradient(ellipse at 42% 0%, #141e31, transparent 58%), #0c1019;
+}
+.side {
+  position: fixed;
+  inset: 0 auto 0 0;
+  width: var(--side);
+  background: #121824;
+  border-right: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  z-index: 16;
+  overflow: auto;
+  scrollbar-width: thin;
+  padding: 0 15px 20px;
+}
+.side .logo {
+  height: var(--ht);
+  flex: none;
+  border-bottom: 1px solid var(--line);
+  padding-left: 12px;
+  margin-bottom: clamp(10px, 2vh, 28px);
+}
+.side .identity {
+  display: flex;
+  align-items: center;
+  font-size: 16px;
+  gap: 12px;
+  font-weight: 650;
+  padding: 7px 10px 12px;
+}
+.identity img {
+  width: 38px;
+  height: 44px;
+}
+.identity small {
+  margin-top: 5px;
+  font-weight: 450;
+}
+.menuGroup {
+  margin-top: clamp(16px, 3.8vh, 48px);
+}
+.menuGroup > small,
+.formblock small {
+  color: #8491a8;
+  font-size: 10px;
+  font-weight: 670;
+  text-transform: uppercase;
+  letter-spacing: 0.11em;
+  padding: 0 14px;
+  margin-bottom: 10px;
+}
+.menuGroup button {
+  border-radius: 8px;
+  display: flex;
+  width: 100%;
+  height: clamp(39px, 5.1vh, 56px);
+  justify-content: flex-start;
+  padding: 0 14px;
+  gap: 13px;
+  font-size: 14px;
+  color: #b1bbcd;
+  font-weight: 515;
+  margin: 2px 0;
+}
+.menuGroup button:hover,
+.formblock:hover,
+.fixtureRow:hover,
+.mailRow:hover,
+.srow:not(.rowlabels):hover,
+.sessionlist button:hover {
+  background: #ffffff08;
+  color: #fff;
+}
+.menuGroup button.active {
+  background: #213456;
+  color: #7eb0ff;
+  box-shadow: inset 0 0 0 1px #598ff624;
+  font-weight: 620;
+}
+.menuGroup button b {
+  margin-left: auto;
+  background: #377cff;
+  color: white;
+  font-size: 11px;
+  font-weight: 650;
+  border-radius: 6px;
+  min-width: 21px;
+  padding: 3px 4px;
+}
+.formblock {
+  margin-top: auto;
+  border-top: 1px solid var(--line);
+  padding: 20px 0 10px;
+  display: block;
+  text-align: left;
+}
+.formblock small,
+.formblock span {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.formblock small svg,
+.link svg.lucide,
+.credit svg.lucide {
+  width: 15px;
+  height: 15px;
+}
+.formblock span {
+  padding: 0 14px;
+  gap: 5px;
+}
+.formblock b {
+  background: #1b3a36;
+  color: #5ee3a2;
+  display: grid;
+  place-items: center;
+  flex: 1;
+  aspect-ratio: 1;
+  border-radius: 6px;
+  font-size: 12px;
+}
+.formblock .D {
+  background: #3a3326;
+  color: #ffca76;
+}
+.clubbody {
+  margin-left: var(--side);
+}
+.clubhead {
+  display: flex;
+  align-items: center;
+  height: var(--ht);
+  padding: 0 var(--pad);
+  background: #121824cc;
+  border-bottom: 1px solid var(--line);
+  gap: 24px;
+}
+.clubhead h1 {
+  font-size: clamp(21px, 1.68vw, 30px);
+  margin: 0 auto 0 0;
+  font-weight: 670;
+  letter-spacing: -0.04em;
+}
+.today,
+.link,
+.matchActions,
+.matchday,
+.weather,
+.versus > span,
+.minirow div,
+.mailRow,
+.mailIcon,
+.listbar,
+.mailfilters,
+.budget,
+.trow > span,
+.srow > span,
+.listbar label,
+.bidclub,
+.intensity,
+.playerfacts,
+.workload > div,
+.session small {
+  display: flex;
+  align-items: center;
+}
+.today {
+  font-size: 13px;
+  font-weight: 540;
+  gap: 9px;
+  color: #bac4d7;
+}
+.today svg {
+  width: 17px;
+}
+.clubhead .primary {
+  height: 40px;
+  padding: 0 17px;
+  font-size: 14px;
+  gap: 14px;
+}
+.clubcontent {
+  padding: var(--pad);
+  max-width: 1710px;
+  margin: auto;
+}
+.homegrid {
+  display: grid;
+  gap: var(--g);
+  grid-template-columns: 1.55fr 1fr;
+  grid-template-rows: minmax(330px, 1.12fr) minmax(293px, 1fr);
+  height: clamp(660px, calc(100dvh - var(--ht) - 2 * var(--pad)), 960px);
+}
+.club .panel {
+  background: #161d2a;
+  border-color: #2a3344;
+  min-width: 0;
+}
+.club .box {
+  overflow: hidden;
+}
+.club .box,
+.matchcard,
+.letters {
+  display: flex;
+  flex-direction: column;
+}
+.club .paneltop {
+  height: clamp(54px, 6.6vh, 68px);
+  padding: 0 clamp(16px, 1.55vw, 26px);
+}
+.club h2 {
+  font-size: clamp(15px, 1.18vw, 21px);
+}
+.link {
+  margin-left: auto;
+  gap: 3px;
+  font-size: 12px;
+  font-weight: 540;
+  color: #81b1ff;
+}
+.link:hover {
+  color: #d1e4ff;
+}
+.matchcard {
+  overflow: hidden;
+}
+.arena {
+  position: relative;
+  background-size: cover;
+  background-position: center 55%;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-evenly;
+  align-items: center;
+  text-shadow: 0 2px 8px #000b;
+}
+.matchday,
+.weather {
+  font-size: 13px;
+  font-weight: 570;
+  gap: 9px;
+  justify-content: center;
+}
+.matchday .lion {
+  height: 26px;
+  width: 22px;
+}
+.matchday i,
+.weather i {
+  height: 4px;
+  width: 4px;
+  border-radius: 50%;
+  background: #c9d0dc;
+  margin: 0 2px;
+}
+.versus {
+  display: grid;
+  grid-template-columns: 1fr 0.75fr 1fr;
+  width: 88%;
+  max-width: 690px;
+  text-shadow: inherit;
+}
+.versus > span {
+  flex-direction: column;
+  gap: 12px;
+  font-size: clamp(20px, 1.55vw, 32px);
+  font-weight: 690;
+  letter-spacing: -0.035em;
+}
+.versus img {
+  width: clamp(72px, 9vh, 106px);
+  height: clamp(72px, 9vh, 106px);
+  filter: drop-shadow(0 5px 9px #080f235e);
+  transition: transform 0.25s;
+}
+.versus:hover img {
+  transform: translateY(-3px);
+}
+.versus b {
+  display: block;
+  font-size: clamp(30px, 2.68vw, 54px);
+  font-weight: 700;
+  letter-spacing: -0.045em;
+  padding: 7px 0;
+}
+.versus small {
+  font-size: 11px;
+  font-weight: 680;
+  letter-spacing: 0.15em;
+  color: #e4e9f2;
+}
+.weather {
+  color: #edf1fa;
+  font-weight: 520;
+}
+.weather svg.lucide {
+  width: 16px;
+  height: 16px;
+}
+.credit {
+  position: absolute;
+  bottom: 10px;
+  right: 11px;
+  padding: 4px;
+  color: #cdd8eaad;
+}
+.matchActions {
+  padding: 0 22px;
+  gap: 10px;
+  font-size: 13px;
+  font-weight: 560;
+  height: clamp(52px, 6.6vh, 72px);
+  color: #e2e8f4;
+  border-top: 1px solid var(--line);
+}
+.matchActions > svg {
+  color: var(--blue);
+}
+.matchActions .divider {
+  margin: 0 7px;
+  height: 17px;
+}
+.minirow {
+  display: grid;
+  grid-template-columns: 38px 1fr 11% 13% 11%;
+  align-items: center;
+  padding: 0 15px;
+  text-align: center;
+  flex: 1;
+  font-size: 13px;
+  color: #c1cada;
+  font-variant-numeric: tabular-nums;
+}
+.minirow.headings {
+  font-size: 11px;
+  font-weight: 550;
+  color: var(--muted);
+  max-height: 37px;
+}
+.minirow > span:nth-child(2) {
+  text-align: left;
+  padding-left: 9px;
+}
+.minirow > div {
+  color: #f2f5fc;
+  text-align: left;
+  font-weight: 555;
+  gap: 10px;
+  padding-left: 9px;
+}
+.minirow img,
+.fixtureRow img,
+.trow img {
+  height: 24px;
+  width: 24px;
+}
+.minirow b {
+  color: #f3f6fe;
+}
+.minirow.us {
+  background: #233659;
+  box-shadow: inset 3px 0 #468cff;
+}
+.minirow.us small {
+  color: #86b6ff;
+}
+.miniLeague {
+  padding-bottom: 8px;
+}
+.mailRow,
+.fixtureRow {
+  width: 100%;
+  padding: 0 clamp(14px, 1.55vw, 26px);
+  flex: 1;
+  gap: 14px;
+  min-height: 56px;
+  justify-content: flex-start;
+  text-align: left;
+}
+.mailRow + .mailRow,
+.fixtureRow + .fixtureRow,
+.letters > div + .currentmail,
+.letters > .currentmail + div,
+.letters > div + div {
+  border-top: 1px solid #ffffff0f;
+}
+.mailIcon {
+  justify-content: center;
+  height: 39px;
+  width: 39px;
+  border-radius: 10px;
+  background: #243858;
+  color: #80afff;
+  flex: none;
+}
+.shade1 {
+  background: #163b35;
+  color: #56d7a2;
+}
+.shade2,
+.shade5 {
+  background: #312c4a;
+  color: #b99af9;
+}
+.shade3 {
+  background: #3f3429;
+  color: #ffc072;
+}
+.mailRow > div {
+  display: grid;
+  gap: 5px;
+  flex: 1;
+  min-width: 0;
+}
+.mailRow strong,
+.fixtureRow strong,
+.trow strong {
+  font-size: 14px;
+  letter-spacing: -0.018em;
+  font-weight: 585;
+  text-overflow: ellipsis;
+  overflow: hidden;
+}
+.mailRow i {
+  height: 7px;
+  width: 7px;
+  flex: none;
+  background: #5394ff;
+  border-radius: 50%;
+}
+.mailRow.read i {
+  visibility: hidden;
+}
+.mailRow.read strong {
+  color: #b4bfd2;
+  font-weight: 490;
+}
+.fixtureRow {
+  gap: 11px;
+}
+.fixtureRow > small {
+  width: 49px;
+  flex: none;
+  color: #b5c1d5;
+}
+.fixtureRow strong {
+  flex: 1;
+}
+.ground {
+  font-size: 11px;
+  font-weight: 640;
+  color: #bbc7db;
+  border: 1px solid #384355;
+  border-radius: 5px;
+  padding: 3px;
+  text-align: center;
+  width: 22px;
+}
+.fixtureRow b {
+  font-size: 13px;
+  color: #d2dbea;
+  font-weight: 560;
+  width: 46px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.club .hideMenu,
+.club .showMenu {
+  display: none;
+}
+.clubdetail {
+  padding: 20px;
+}
+.clubdetail a {
+  color: #81b2ff;
+}
+.clubdetail p,
+.letter p,
+.notes p,
+.empty,
+.letters p {
+  line-height: 1.7;
+  color: #c2ccdc;
+}
+.fixtureDetail {
+  text-align: center;
+}
+.fixtureDetail h2 {
+  justify-content: center;
+  margin: 15px 0;
+}
+.fixtureDetail img {
+  height: 70px;
+  margin: auto;
+}
+.inboxgrid,
+.schedulepage,
+.trainbottom {
+  display: grid;
+  grid-template-columns: 1fr 1.4fr;
+  gap: var(--g);
+}
+.inboxgrid {
+  grid-template-columns: minmax(360px, 0.9fr) 1.2fr;
+}
+.mailfilters {
+  gap: 5px;
+}
+.mailfilters button:not(.iconbtn) {
+  padding: 9px 14px;
+  color: #afbbcf;
+  font-size: 13px;
+  border-radius: 7px;
+}
+.mailfilters button.selected {
+  color: #92bcff;
+  background: #213456;
+}
+.mailfilters .iconbtn {
+  margin-left: auto;
+}
+.letters > .mailfilters {
+  height: 62px;
+  padding: 0 14px;
+}
+.letters p,
+.empty {
+  padding: 24px;
+}
+.letters .currentmail {
+  background: #203253;
+  box-shadow: inset 3px 0 #518cff;
+}
+.letters .currentmail strong {
+  color: white;
+}
+.inboxgrid .mailRow,
+.schedulepage .fixtureRow {
+  height: 74px;
+  max-height: 74px;
+  min-height: 65px;
+}
+.inboxgrid .mailRow {
+  gap: 9px;
+  padding: 0 15px;
+}
+.inboxgrid .mailRow strong {
+  font-size: 13px;
+}
+.letter {
+  padding: clamp(20px, 2.4vw, 45px);
+}
+.letter h2 {
+  font-size: 22px;
+  margin: 18px 0 10px;
+}
+.letter > small {
+  padding-bottom: 24px;
+  border-bottom: 1px solid var(--line);
+}
+.letter p {
+  margin: 22px 0;
+  font-size: 15px;
+}
+.letter .primary {
+  margin-top: 14px;
+}
+.schedulepage,
+.trainbottom {
+  grid-template-columns: 1fr 1fr;
+  align-items: start;
+}
+.schedulepage > .box:first-child .fixtureRow:nth-child(2) {
+  background: #233659;
+}
+.clubcontent.subTactics,
+.clubcontent.subLeagueTable {
+  display: flex;
+  min-height: max(735px, calc(100dvh - var(--ht)));
+}
+.clubcontent .standings {
+  max-width: none;
+  margin: 0;
+}
+.clubcontent .tactics {
+  width: 100%;
+}
+.club .tablewrap {
+  overflow: visible;
+}
+.listbar {
+  justify-content: space-between;
+  gap: 10px;
+  padding: 16px 21px;
+  border-bottom: 1px solid var(--line);
+}
+.listbar label,
+.offer input {
+  background: #101622;
+  border: 1px solid #323d51;
+  padding: 9px 12px;
+  border-radius: 7px;
+  color: var(--muted);
+  gap: 10px;
+}
+.listbar label svg {
+  width: 16px;
+  height: 16px;
+}
+.listbar input,
+.offer input {
+  background: transparent;
+  border: none;
+  outline: none;
+  color: white;
+  width: 150px;
+  font: inherit;
+  font-size: 13px;
+}
+.listbar label:focus-within,
+.offer input:focus {
+  box-shadow: 0 0 0 1px var(--blue);
+}
+.srow,
+.trow {
+  display: grid;
+  grid-template-columns: 4% 2fr 0.55fr 0.45fr 0.48fr 0.48fr 0.8fr 0.78fr;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-width: 760px;
+  text-align: left;
+  min-height: 60px;
+  font-size: 13px;
+  padding: 0 25px;
+  border-bottom: 1px solid #ffffff0f;
+  font-weight: 490;
+}
+.srow span:nth-child(2),
+.trow > span:nth-child(3) {
+  gap: 13px;
+  font-weight: 580;
+  font-size: 14px;
+}
+.srow .face {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: #273145;
+}
+.trow {
+  grid-template-columns: 4% 1.4fr 1.2fr 0.4fr 0.4fr 0.45fr 0.5fr 104px;
+  min-height: 72px;
+}
+.trow > span:nth-child(3) {
+  font-weight: 475;
+  font-size: 13px;
+}
+.trow .control {
+  font-size: 12px;
+  color: #dbe9ff;
+}
+.trow .iconbtn[aria-pressed='true'] {
+  color: #ffbf57;
+}
+.rowlabels {
+  color: var(--muted);
+  font-size: 12px;
+  background: #10172282;
+  min-height: 43px;
+}
+.rowlabels span:nth-child(2),
+.rowlabels > span:nth-child(3) {
+  font-size: 12px;
+  font-weight: 500;
+}
+.listscroll {
+  overflow: auto;
+  scrollbar-width: thin;
+}
+.playerfacts {
+  justify-content: space-around;
+  margin: 22px 0;
+  font-size: 13px;
+}
+.budget {
+  gap: 8px;
+  color: #b4bfd2;
+  font-size: 13px;
+}
+.budget b,
+.budget svg {
+  color: var(--green);
+}
+.offer {
+  display: grid;
+  gap: 18px;
+}
+.offer label {
+  display: grid;
+  gap: 8px;
+}
+.offer input {
+  border: 1px solid #384355;
+  width: 100%;
+}
+.offer .primary:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.bidclub {
+  gap: 14px;
+  padding-bottom: 17px;
+  border-bottom: 1px solid var(--line);
+}
+.bidclub img {
+  width: 43px;
+  height: 43px;
+}
+.bidclub small {
+  margin-top: 5px;
+}
+.intensity {
+  gap: 12px;
+}
+.week {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 10px;
+  padding: 20px;
+}
+.week > div {
+  display: grid;
+  gap: 10px;
+}
+.week h3 {
+  justify-content: center;
+  margin: 6px 0 12px;
+}
+.session {
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--tone) 12%, #151b26);
+  border: 1px solid color-mix(in srgb, var(--tone) 28%, transparent);
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: space-between;
+  padding: 12px;
+  color: var(--tone);
+  height: 110px;
+  text-align: left;
+  white-space: normal;
+  font-size: 13px;
+}
+.session small {
+  color: inherit;
+  opacity: 0.82;
+  justify-content: space-between;
+  font-size: 11px;
+}
+.session svg.lucide {
+  width: 14px;
+  height: 14px;
+}
+.session:hover {
+  border-color: var(--tone);
+}
+.sessionlist button {
+  width: 100%;
+  justify-content: flex-start;
+  padding: 10px;
+  border-radius: 6px;
+}
+.sessionlist svg {
+  margin-left: auto;
+  color: var(--blue);
+}
+.ses0,
+.ses7 {
+  --tone: #64e3af;
+}
+.ses1,
+.ses2 {
+  --tone: #74aeff;
+}
+.ses3,
+.ses4 {
+  --tone: #bea2ff;
+}
+.ses5,
+.ses6 {
+  --tone: #ffc16c;
+}
+.ses8 {
+  --tone: #a0aec2;
+}
+.dot {
+  width: 9px;
+  height: 9px;
+  background: var(--tone);
+  border-radius: 50%;
+}
+.trainbottom {
+  margin-top: var(--g);
+  align-items: stretch;
+}
+.workload,
+.notes {
+  padding: 22px;
+}
+.workload {
+  display: grid;
+  flex: 1;
+  gap: 24px;
+}
+.workload > div {
+  gap: 12px;
+  font-size: 13px;
+}
+.workload span {
+  width: 130px;
+}
+.workload > div > div {
+  flex: 1;
+  height: 6px;
+  background: #303c53;
+  border-radius: 6px;
+}
+.workload i {
+  display: block;
+  background: var(--blue);
+  height: 100%;
+  border-radius: 6px;
+}
+.notes p {
+  margin-bottom: 18px;
+}
+@media (min-width: 1650px) {
+  .minirow,
+  .menuGroup button,
+  .fixtureRow strong,
+  .mailRow strong,
+  .today,
+  .link,
+  .matchday,
+  .weather,
+  .matchActions,
+  .clubhead .primary {
+    font-size: 16px;
+  }
+  .menuGroup > small,
+  .formblock small {
+    font-size: 12px;
+  }
+  .club small,
+  .mailRow > div small,
+  .fixtureRow b {
+    font-size: 14px;
+  }
+  .fixtureRow > small {
+    width: 63px;
+  }
+  .minirow img,
+  .fixtureRow img {
+    width: 29px;
+    height: 29px;
+  }
+  .mailIcon {
+    width: 46px;
+    height: 46px;
+  }
+}
+@media (min-width: 1101px) and (max-width: 1270px) {
+  .app header {
+    gap: 26px;
+  }
+  .app nav {
+    gap: 18px;
+  }
+  .app .tools {
+    gap: 7px;
+  }
+}
+@media (max-width: 1190px) {
+  .club {
+    --pad: 18px;
+    --side: 191px;
+  }
+  .club .paneltop {
+    padding: 0 15px;
+  }
+  .menuGroup button {
+    padding-inline: 10px;
+  }
+  .side {
+    padding-inline: 10px;
+  }
+  .side .identity {
+    padding-inline: 7px;
+  }
+  .side .logo {
+    padding-left: 6px;
+  }
+  .homegrid {
+    grid-template-columns: 1.35fr 1fr;
+  }
+  .minirow {
+    padding-inline: 9px;
+    grid-template-columns: 30px 1fr 10% 12% 10%;
+  }
+  .matchActions {
+    padding: 0 14px;
+    gap: 7px;
+    font-size: 12px;
+  }
+  .fixtureRow {
+    gap: 8px;
+    padding: 0 13px;
+  }
+  .mailRow {
+    gap: 9px;
+    padding-inline: 14px;
+  }
+  .fixtureRow strong,
+  .mailRow strong {
+    font-size: 13px;
+  }
+  .club .srow,
+  .club .trow {
+    padding-inline: 15px;
+    gap: 8px;
+  }
+  .club .week {
+    gap: 6px;
+    padding: 12px;
+  }
+  .session {
+    padding: 10px;
+    font-size: 12px;
+  }
+  .club .pin span b {
+    display: none;
+  }
+}
+@media (max-width: 1100px) {
+  .app header {
+    gap: 20px;
+  }
+  .app nav {
+    gap: 16px;
+  }
+  .app .tools {
+    gap: 6px;
+  }
+  .clubmenu.control {
+    gap: 6px;
+    padding-inline: 9px;
+  }
+  .app nav svg {
+    display: none;
+  }
+}
+@media (max-width: 1050px) {
+  .club {
+    --side: 0px;
+    --ht: 68px;
+  }
+  .side {
+    transform: translateX(-100%);
+    transition: transform 0.19s;
+    width: 245px;
+  }
+  .club .hideMenu,
+  .club .showMenu {
+    display: flex;
+  }
+  .club .hideMenu {
+    margin-left: auto;
+  }
+  .drawn .side {
+    transform: none;
+  }
+  .clubhead {
+    position: sticky;
+    top: 0;
+    gap: 14px;
+    background: #121824;
+    z-index: 11;
+  }
+  .veil {
+    position: fixed;
+    inset: 0;
+    background: #02050c99;
+    z-index: 15;
+    backdrop-filter: blur(4px);
+  }
+  .side .identity {
+    padding: 5px 13px;
+  }
+  .side .logo {
+    padding-left: 13px;
+  }
+  .menuGroup button {
+    padding-inline: 14px;
+  }
+  .inboxgrid {
+    grid-template-columns: 360px 1fr;
+  }
+  .club .formblock b {
+    max-width: 32px;
+  }
+  .club .formblock {
+    margin-top: 24px;
+  }
+}
+@media (max-width: 900px) {
+  .app header {
+    gap: 12px;
+  }
+  .app nav {
+    gap: 10px;
+  }
+  .app .tools {
+    gap: 2px;
+  }
+  .app .clubmenu span {
+    display: none;
+  }
+  .club {
+    --pad: 12px;
+    --g: 12px;
+  }
+  .club .clubcontent.subTactics {
+    min-height: 0;
+  }
+  .homegrid {
+    grid-template-columns: 1.25fr 1fr;
+    grid-template-rows: 330px 300px;
+    height: auto;
+  }
+  .fixtureRow strong,
+  .minirow,
+  .weather,
+  .matchday {
+    font-size: 12px;
+  }
+  .club h2 {
+    font-size: 14px;
+    gap: 6px;
+  }
+  .fixtureRow img,
+  .minirow img {
+    width: 21px;
+    height: 21px;
+  }
+  .matchActions .divider {
+    margin: 0 1px;
+  }
+  .matchActions .link {
+    font-size: 11px;
+  }
+  .matchActions > svg {
+    display: none;
+  }
+  .club .paneltop {
+    padding: 0 11px;
+  }
+  .club .coming .paneltop h2 svg {
+    display: none;
+  }
+  .club .week {
+    grid-template-columns: 1fr;
+    padding: 12px;
+  }
+  .club .week > div {
+    grid-template-columns: 76px 1fr 1fr;
+    align-items: center;
+  }
+  .week h3 {
+    margin: 0;
+    justify-content: flex-start;
+    font-size: 13px;
+  }
+  .session {
+    height: 65px;
+    gap: 6px;
+  }
+  .inboxgrid {
+    grid-template-columns: 1fr;
+  }
+  .letter {
+    order: -1;
+  }
+  .mailRow {
+    gap: 8px;
+  }
+  .mailIcon {
+    width: 33px;
+    height: 33px;
+  }
+  .inboxgrid .mailRow {
+    height: 65px;
+  }
+  .budget {
+    font-size: 12px;
+  }
+}
+@media (max-width: 740px) {
+  .app header {
+    gap: 0;
+  }
+  .app .tools {
+    gap: 6px;
+  }
+  .app .clubmenu span {
+    display: inline;
+  }
+  .clubhead .primary {
+    font-size: 12px;
+    gap: 7px;
+    height: 35px;
+    padding: 0 11px;
+  }
+  .clubhead h1 {
+    font-size: 18px;
+  }
+  .clubhead {
+    gap: 9px;
+  }
+  .today {
+    display: none;
+  }
+  .homegrid,
+  .schedulepage,
+  .trainbottom {
+    display: flex;
+    flex-direction: column;
+  }
+  .matchcard {
+    height: 310px;
+  }
+  .arena {
+    min-height: 0;
+  }
+  .matchActions {
+    height: 49px;
+    gap: 7px;
+  }
+  .homegrid .letters {
+    order: 1;
+  }
+  .homegrid .miniLeague {
+    order: 2;
+  }
+  .homegrid .coming {
+    order: 3;
+  }
+  .homegrid .mailRow,
+  .homegrid .fixtureRow {
+    min-height: 62px;
+    padding: 0 15px;
+    gap: 10px;
+  }
+  .homegrid .minirow {
+    min-height: 41px;
+    font-size: 13px;
+    padding: 0 15px;
+  }
+  .club .paneltop {
+    height: 49px;
+    padding: 0 15px;
+  }
+  .homegrid .minirow.headings {
+    min-height: 32px;
+  }
+  .homegrid .coming .paneltop h2 svg {
+    display: block;
+  }
+  .club .schedulepage .box,
+  .club .trainbottom .box {
+    width: 100%;
+  }
+  .listbar {
+    flex-wrap: wrap;
+    justify-content: center;
+    padding: 11px;
+  }
+  .listbar label,
+  .listbar input {
+    width: 100%;
+  }
+  .listbar .mailfilters {
+    justify-content: space-between;
+  }
+  .listbar .mailfilters button {
+    font-size: 12px;
+    padding: 8px 10px;
+  }
+  .listbar .budget {
+    padding: 8px;
+  }
+  .club .listscroll .srow {
+    min-width: 0;
+    grid-template-columns: 1fr 32px 57px 67px;
+    font-size: 12px;
+    padding: 0 12px;
+  }
+  .srow.rowlabels {
+    white-space: nowrap;
+  }
+  .srow > :is(:nth-child(1), :nth-child(4), :nth-child(5), :nth-child(6)) {
+    display: none;
+  }
+  .srow span:nth-child(2) {
+    font-size: 12px;
+    gap: 7px;
+    white-space: normal;
+  }
+  .srow .face {
+    width: 30px;
+    height: 30px;
+  }
+  .srow .condition {
+    font-size: 11px;
+  }
+  .srow.rowlabels span:nth-child(7) {
+    font-size: 10px;
+  }
+  .club .listscroll .trow {
+    min-width: 0;
+    grid-template-columns: 28px 1fr 30px 42px 75px;
+    font-size: 12px;
+    padding: 0 10px;
+  }
+  .trow > :is(:nth-child(3), :nth-child(5), :nth-child(6)) {
+    display: none;
+  }
+  .trow strong {
+    white-space: normal;
+    font-size: 12px;
+  }
+  .trow .control {
+    font-size: 11px;
+    padding: 0 4px;
+  }
+  .intensity > small {
+    display: none;
+  }
+  .trainingpage .paneltop {
+    height: 58px;
+  }
+  .clubdetail .sessionlist {
+    max-height: 62dvh;
+    overflow: auto;
+  }
+  .matchActions > svg {
+    display: block;
+  }
+  .club .subLeagueTable td:nth-child(2) {
+    width: 50%;
+  }
+}
+@media (max-width: 510px) {
+  .app .tools {
+    gap: 4px;
+  }
+  .app .clubmenu.control {
+    font-size: 11px;
+    gap: 4px;
+    height: 31px;
+    padding-inline: 6px;
+  }
+  .app .clubmenu svg {
+    width: 14px;
+  }
+  .app .logo {
+    font-size: 19px;
+    gap: 3px;
+  }
+  .app .logo img {
+    width: 24px;
+  }
+  .app .speed .control {
+    font-size: 13px;
+    gap: 3px;
+    min-width: 42px;
+  }
+  .app header {
+    padding: 0 10px;
+  }
+  .club {
+    --pad: 10px;
+    --ht: 59px;
+  }
+  .clubhead h1 {
+    font-size: 16px;
+  }
+  .clubhead {
+    gap: 6px;
+  }
+  .clubhead .primary {
+    font-size: 11px;
+    gap: 4px;
+    padding-inline: 9px;
+  }
+  .club .paneltop {
+    padding: 0 12px;
+  }
+  .versus {
+    width: 94%;
+    gap: 3px;
+  }
+  .versus img {
+    width: 63px;
+    height: 63px;
+  }
+  .versus b {
+    font-size: 26px;
+  }
+  .versus > span {
+    font-size: 17px;
+  }
+  .matchcard {
+    height: 282px;
+  }
+  .matchActions .divider {
+    display: none;
+  }
+  .matchActions {
+    font-size: 11px;
+    gap: 6px;
+    padding-inline: 11px;
+  }
+  .matchActions > svg {
+    width: 15px;
+  }
+  .matchActions .link {
+    gap: 0;
+  }
+  .matchActions .positive {
+    width: 6px;
+    height: 6px;
+    margin-left: 4px;
+  }
+  .versus small {
+    font-size: 10px;
+  }
+  .mailRow strong {
+    font-size: 12px;
+  }
+  .mailRow small {
+    font-size: 11px;
+  }
+  .homegrid .mailRow {
+    gap: 8px;
+    padding: 0 11px;
+  }
+  .club .week > div {
+    grid-template-columns: 52px 1fr 1fr;
+    gap: 6px;
+  }
+  .club .week h3 {
+    font-size: 11px;
+  }
+  .club .letter h2 {
+    font-size: 18px;
+  }
+  .letter p {
+    font-size: 14px;
+  }
+  .club .week {
+    padding: 9px;
+  }
+}
+@media (max-width: 370px) {
+  .app .clubmenu span,
+  .matchActions > svg,
+  .app .logo img,
+  .clubhead .primary svg,
+  .srow .face {
+    display: none;
+  }
+  .clubhead h1 {
+    font-size: 15px;
+  }
+  .clubhead .primary {
+    padding: 0 6px;
+  }
+  .club .listscroll .srow {
+    gap: 4px;
+    padding-inline: 7px;
+  }
+  .club .listscroll .trow {
+    gap: 4px;
+    padding-inline: 5px;
+  }
+  .club .mailRow {
+    padding-inline: 8px;
+  }
+  .mailRow .mailIcon {
+    display: none;
+  }
+  .matchActions .link {
+    font-size: 10px;
+  }
+}
