@@ -6,7 +6,7 @@ A football management game that runs in the browser. Pick a club, a country or b
 
 ## Play
 
-**[Play in the browser](https://kastenmaennchen.github.io/touchline-game/)**. Nothing to install. A computer with Chrome or Edge works best.
+**[Play in the browser](https://kastenmaennchen.github.io/Touchline/)**. Nothing to install. A computer with Chrome or Edge works best.
 
 Or keep your own copy:
 
