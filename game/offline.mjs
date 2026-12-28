@@ -20,7 +20,7 @@ function data(path) {
   )
 }
 const images = { 'mark.svg': data('mark.svg') }
-for (const dir of ['clubs', 'badges', 'players']) {
+for (const dir of ['clubs', 'stadiums', 'badges', 'players']) {
   for (const file of readdirSync(base + dir)) {
     const path = dir + '/' + file
     images[path] = data(path)

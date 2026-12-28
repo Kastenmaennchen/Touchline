@@ -3,7 +3,7 @@ import { ClipboardList, Wand2 } from 'lucide-react'
 import { Tactics } from '../../src'
 import { useGame } from './game-context'
 import { view, Meter, Inspect, comfort } from './parts'
-import { squad } from '../core/world'
+import { squad, myLeague } from '../core/world'
 import { available, xiStrength, pickXI } from '../core/tactics'
 import { nextFixture } from '../core/advance'
 import { assistantTeam } from '../core/selection'
@@ -53,7 +53,7 @@ function nextRival(w, national) {
 }
 export default function TacticsPage({ national = false }) {
   const { w, act, go, notify, arg, next, player, show } = useGame()
-  const comp = next?.c || 'eng-1'
+  const comp = next?.c || myLeague(w)
   const start = useMemo(() => lineup(w, national, comp), [w.date, national, comp])
   const [draft, update] = useState(start),
     [saved, keep] = useState(start),

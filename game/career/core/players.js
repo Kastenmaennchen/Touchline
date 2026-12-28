@@ -146,8 +146,9 @@ export function valueOf(p, date) {
   return v > 1e7 ? Math.round(v / 1e6) * 1e6 : v > 1e6 ? Math.round(v / 1e5) * 1e5 : Math.max(1e4, Math.round(v / 1e4) * 1e4)
 }
 // Weekly wage expectation in pounds.
-export function wageFor(abi, rep = 70, age = 27) {
-  const w = 1050 * Math.exp((abi - 52) * 0.146) * (0.62 + rep / 180) * (age < 21 ? 0.55 : age < 23 ? 0.8 : 1)
+// "pay" is how a club pays compared with others of its reputation.
+export function wageFor(abi, rep = 70, age = 27, pay = 1) {
+  const w = pay * 1050 * Math.exp((abi - 52) * 0.146) * (0.62 + rep / 180) * (age < 21 ? 0.55 : age < 23 ? 0.8 : 1)
   return w > 1e5 ? Math.round(w / 5e3) * 5e3 : w > 1e4 ? Math.round(w / 1e3) * 1e3 : Math.max(250, Math.round(w / 50) * 50)
 }
 // Extra positions can be one name, several joined by a slash, or a list. "alts" is only stored when there is more than one.

@@ -5,7 +5,7 @@ import { potentialOf, Tabs, List, Face, Crest, Stars, starsFor, Rated, age, Choi
 import { TermsForm } from './Squad'
 import { placeBid, reviseBid, agreeTerms, asking, demands, interest, seen, windowOf, windowText, REGIONS, assign, scoutSlots } from '../core/market'
 import { wageBill } from '../core/economy'
-import { money, dayText, daysBetween, plural, clamp } from '../core/util'
+import { money, millions, fromEuros, EURO, dayText, daysBetween, plural, clamp } from '../core/util'
 import { POSITIONS, ability, places, plays } from '../core/players'
 import { staffLevel } from '../core/people'
 import { LEAGUES } from '../data/leagues'
@@ -19,7 +19,7 @@ export function Offer({ id }) {
   const ask = p.club ? asking(w, p) : 0,
     bid = w.market.bids.find((b) => b.p === id && active(b))
   const [type, setType] = useState('buy'),
-    [fee, setFee] = useState(Math.round(ask / 1e5) / 10),
+    [fee, setFee] = useState(millions(ask)),
     [split, setSplit] = useState('1'),
     [reply, setReply] = useState(null)
   if (bid)
@@ -32,7 +32,7 @@ export function Offer({ id }) {
       </div>
     )
   if (p.loan) return <p className="note"><Info />He is on loan and cannot move again until {dayText(p.loan.until, true)}.</p>
-  const send = () => setReply(act(() => placeBid(w, id, p.club ? { type, fee: type === 'buy' ? Math.round(fee * 1e6) : 0, split: +split } : { type: 'buy', fee: 0 })))
+  const send = () => setReply(act(() => placeBid(w, id, p.club ? { type, fee: type === 'buy' ? fromEuros(fee * 1e6, c.tb, ask) : 0, split: +split } : { type: 'buy', fee: 0 })))
   return (
     <div className="offer">
       {p.club ? (
@@ -40,7 +40,7 @@ export function Offer({ id }) {
           <Tabs list={[['buy', 'Buy'], ['loan', 'Loan']]} value={type} set={setType} label="Type of offer" />
           {type === 'buy' ? (
             <label>
-              Offer in £ millions
+              Offer in € millions
               <input type="number" step="0.1" min="0" value={fee} onChange={(e) => setFee(e.target.value)} />
             </label>
           ) : (
@@ -75,7 +75,7 @@ function Negotiate({ b }) {
   const { w, act } = useGame(),
     p = w.players[b.p],
     c = w.clubs[w.me.club]
-  const [fee, setFee] = useState((b.ask || b.fee) / 1e6),
+  const [fee, setFee] = useState(millions(b.ask || b.fee)),
     [reply, setReply] = useState(null)
   if (!p) return null
   const room = c.wb * 1.05 - wageBill(w, c.id)
@@ -84,10 +84,10 @@ function Negotiate({ b }) {
       {b.stage === 'counter' && b.type === 'buy' && (
         <>
           <label>
-            Improved offer in £ millions
+            Improved offer in € millions
             <input type="number" step="0.1" min="0" value={fee} onChange={(e) => setFee(e.target.value)} />
           </label>
-          <button className="primary" onClick={() => setReply(act(() => reviseBid(w, b.id, Math.round(fee * 1e6))))}>
+          <button className="primary" onClick={() => setReply(act(() => reviseBid(w, b.id, fromEuros(fee * 1e6, c.tb, b.ask))))}>
             Send improved offer
           </button>
         </>
@@ -193,7 +193,7 @@ export function Transfers() {
             </label>
             <Choice label="Position" value={q.pos} set={set('pos')} options={[['', 'Any'], ...POSITIONS]} />
             <Choice label="Age" value={q.age} set={set('age')} options={[['45', 'Any'], ['19', 'Under 20'], ['21', 'Under 22'], ['23', 'Under 24'], ['27', 'Under 28'], ['30', 'Under 31']]} />
-            <Choice label="Price" value={q.price} set={set('price')} options={[['budget', 'Within budget'], ['any', 'Any'], ['5000000', 'Up to £5m'], ['20000000', 'Up to £20m'], ['50000000', 'Up to £50m']]} />
+            <Choice label="Price" value={q.price} set={set('price')} options={[['budget', 'Within budget'], ['any', 'Any'], ...[5, 20, 50].map((n) => [String(Math.round((n * 1e6) / EURO)), 'Up to €' + n + 'm'])]} />
             <Choice label="Based in" value={q.where} set={set('where')} options={Object.keys(REGIONS)} />
             <Choice label="Show" value={q.realistic} set={set('realistic')} options={[['yes', 'Would consider us'], ['no', 'Everyone']]} />
           </div>

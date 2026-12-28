@@ -3,17 +3,25 @@ import { ArrowRight, Play, Plus, Upload, Download, Trash2, History, Info, Shield
 import pack from '../data/england.json'
 import { resource } from '../../src'
 import Dialog from './Dialog'
-import { careerSteps, nowDate } from '../core/advance'
+import { careerSteps, matchdays } from '../core/advance'
 import { premier, championship, leagueOne, leagueTwo, spain, germany, italy, france } from '../data/clubs'
 import { NATIONS } from '../data/nations'
+import { STADIUMS } from '../data/stadiums'
 import { save, load, remove, toFile, fromFile, isTemporary } from '../store/saves'
 import { dayText, longDay, seasonText, daysBetween } from '../core/util'
-import { Crest, Choice, Tabs } from './parts'
+import { Crest, Choice, Tabs, Fact, CompBadge } from './parts'
+import { LEAGUES, TOP } from '../data/leagues'
+import { financeOf } from '../data/finance'
 
-const leagues = [
-  ['eng-1', 'Premier League'], ['eng-2', 'Championship'], ['eng-3', 'League One'], ['eng-4', 'League Two'],
-  ['esp-1', 'La Liga'], ['ger-1', 'Bundesliga'], ['ita-1', 'Serie A'], ['fra-1', 'Ligue 1'],
-]
+// The five big leagues, then England's lower divisions
+const leagues = [...TOP, 'eng-2', 'eng-3', 'eng-4']
+// The game starts in the player's own country where it can tell: his nationality and his league
+const HOME = { GB: 'ENG', ES: 'ESP', IT: 'ITA', DE: 'GER', AT: 'AUT', CH: 'SUI', FR: 'FRA', BE: 'BEL', NL: 'NED', PT: 'POR', US: 'USA', BR: 'BRA', AR: 'ARG' }
+const homeNation = () => {
+  const [language, region] = (navigator.language || 'en-GB').split('-')
+  return HOME[(region || { de: 'DE', es: 'ES', it: 'IT', fr: 'FR' }[language] || '').toUpperCase()] || 'ENG'
+}
+const leagueOf = (nation) => TOP.find((k) => LEAGUES[k].nation === nation) || TOP[0]
 const clubsOf = {
   'eng-1': pack.teams.map((t) => ({ ...premier[t.abbr], ...t })),
   'eng-2': championship, 'eng-3': leagueOne, 'eng-4': leagueTwo, 'esp-1': spain, 'ger-1': germany, 'ita-1': italy, 'fra-1': france,
@@ -34,6 +42,9 @@ function outlook(list, c) {
 }
 
 export default function Menu({ rows, error, fail, open, refresh, playDemo, start }) {
+  // The last club's ground if there is a picture, otherwise a different one every day
+  const grounds = Object.values(STADIUMS),
+    ground = STADIUMS[rows?.[0]?.club] || grounds[Math.floor(Date.now() / 864e5) % grounds.length]
   const [setup, showSetup] = useState(false),
     [sure, confirm] = useState(null),
     file = useRef()
@@ -62,7 +73,7 @@ export default function Menu({ rows, error, fail, open, refresh, playDemo, start
   if (setup) return <Setup back={() => showSetup(false)} start={start} />
   return (
     <div className="entry">
-      <div className="entrybg" style={{ backgroundImage: 'linear-gradient(180deg,#0c1019c4,#0c1019 88%),url("' + resource('clubs/emirates.jpg') + '")' }} />
+      <div className="entrybg" style={{ backgroundImage: 'linear-gradient(180deg,#0c1019c4,#0c1019 88%),url("' + resource(ground[0]) + '")' }} />
       <div className="entrybody">
         <div className="logo">
           <img src={resource('mark.svg')} alt="" />
@@ -163,13 +174,13 @@ export default function Menu({ rows, error, fail, open, refresh, playDemo, start
           <a href="https://en.wikipedia.org/" target="_blank" rel="noreferrer">
             Wikipedia
           </a>
-          , CC BY-SA 4.0. Player abilities and club finances are Touchline estimates. Club badges and player photos are from Wikimedia Commons, with credits in Settings and on each player’s profile. Badges are trademarks of their clubs. This is an unofficial fan project, not connected to any club, league or player. Stadium photo by{' '}
-          <a href="https://commons.wikimedia.org/wiki/File:Emirates_Stadium_-_East_stand_Club_Level.jpg" target="_blank" rel="noreferrer">
-            Ed g2s
+          , CC BY-SA 4.0. Fixtures of the other four big leagues are from openfootball. Club finances follow published figures from Deloitte, Capology, LaLiga, the DFL and Calcio e Finanza, completed with estimates. Player abilities are Touchline estimates. Club badges and player photos are from Wikimedia Commons, with credits in Settings and on each player’s profile. Badges are trademarks of their clubs. This is an unofficial fan project, not connected to any club, league or player. Stadium photo by{' '}
+          <a href={ground[5]} target="_blank" rel="noreferrer">
+            {ground[2]}
           </a>
           ,{' '}
-          <a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noreferrer">
-            CC BY-SA 3.0
+          <a href={ground[4]} target="_blank" rel="noreferrer">
+            {ground[3]}
           </a>
           , darkened.
         </p>
@@ -201,26 +212,45 @@ export default function Menu({ rows, error, fail, open, refresh, playDemo, start
     </div>
   )
 }
+// What the manager can expect to find at a club
+function ClubFacts({ c }) {
+  const f = c && financeOf(c.id)
+  if (!f) return null
+  const m = (v) => '€' + (v < 10 ? Math.round(v * 10) / 10 : Math.round(v)) + 'm'
+  return (
+    <div className="factrow clubfacts" aria-live="polite">
+      <Fact label="Transfer budget">{m(f.spend)}</Fact>
+      <Fact label="Player wages a year">{m(f.wages)}</Fact>
+      <Fact label="Training ground">{f.fac.train}/20</Fact>
+      <Fact label="Youth academy">{f.fac.youth}/20</Fact>
+      <Fact label="Owners">{f.owner}</Fact>
+    </div>
+  )
+}
 function Setup({ back, start }) {
   const [name, setName] = useState(''),
-    [nat, setNat] = useState('ENG'),
+    [nat, setNat] = useState(homeNation),
     [job, setJob] = useState('club'),
-    [league, setLeague] = useState('eng-1'),
-    [club, setClub] = useState(clubsOf['eng-1'][0].id),
-    [nation, setNation] = useState('nat:ENG'),
+    [league, setLeague] = useState(() => leagueOf(homeNation())),
+    [club, setClub] = useState(() => clubsOf[leagueOf(homeNation())][0].id),
+    [nation, setNation] = useState(() => 'nat:' + homeNation()),
     [when, setWhen] = useState('fresh'),
+    [matchday, setMatchday] = useState(10),
     [progress, setProgress] = useState(null),
     [error, setError] = useState('')
   const nations = useMemo(() => [...NATIONS].sort((a, b) => a.name.localeCompare(b.name)), [])
   const wantClub = job !== 'nation',
     wantNation = job !== 'club',
     list = clubsOf[league]
-  const now = nowDate(pack)
+  // A country's calendar follows its own league where that is one of the big five.
+  const base = wantClub ? league : leagueOf(nation.slice(4)),
+    days = useMemo(() => matchdays(pack, base), [base]),
+    from = days[Math.min(matchday, days.length) - 1]
   async function go() {
     setError('')
     setProgress(0.01)
     try {
-      const steps = careerSteps({ pack, seed: crypto.randomUUID().slice(0, 13), club: wantClub ? club : null, nation: wantNation ? nation : null, manager: { name: name.trim() || 'Alex Morgan', nat }, start: when })
+      const steps = careerSteps({ pack, seed: crypto.randomUUID().slice(0, 13), club: wantClub ? club : null, nation: wantNation ? nation : null, manager: { name: name.trim() || 'Alex Morgan', nat }, from: when === 'matchday' ? { c: base, r: from.r } : null, budget: 40 })
       let r = steps.next()
       await new Promise((ok) => setTimeout(ok, 60))
       while (!r.done) {
@@ -262,7 +292,7 @@ function Setup({ back, start }) {
             <div className="bigchoice" role="radiogroup" aria-label="Start date">
               {[
                 ['fresh', 'Pre-season', longDay('2026-07-01'), 'A clean ' + seasonText(2026) + ' season. Every competition starts from zero.'],
-                ['now', 'Round 12', longDay(now), 'Keeps the 110 real Premier League results from rounds 1–11. Everything else up to this date is simulated, and player match statistics start from zero.'],
+                ['matchday', 'During the season', longDay(from.start), 'Pick a matchday. Every match before it is simulated, with tables, cups, statistics and injuries.'],
               ].map(([key, title, date, text]) => (
                 <button key={key} role="radio" aria-checked={when === key} className={when === key ? 'chosen' : ''} onClick={() => setWhen(key)}>
                   <b>{title}</b>
@@ -271,6 +301,14 @@ function Setup({ back, start }) {
                 </button>
               ))}
             </div>
+            {when === 'matchday' && (
+              <Choice
+                label={wantClub ? 'Start at' : LEAGUES[base].name}
+                value={from.r}
+                set={(r) => setMatchday(+r)}
+                options={days.map((d) => [d.r, 'Matchday ' + d.r + ' · ' + dayText(d.first)])}
+              />
+            )}
           </section>
           <section className="panel setupbox">
             <h2>Job</h2>
@@ -286,15 +324,23 @@ function Setup({ back, start }) {
             />
             {wantClub && (
               <>
-                <Choice
-                  label="League"
-                  value={league}
-                  options={leagues}
-                  set={(key) => {
-                    setLeague(key)
-                    setClub(clubsOf[key][0].id)
-                  }}
-                />
+                <div className="leaguepick" role="radiogroup" aria-label="League">
+                  {leagues.map((key) => (
+                    <button
+                      key={key}
+                      role="radio"
+                      aria-checked={league === key}
+                      className={(TOP.includes(key) ? 'top' : '') + (league === key ? ' chosen' : '')}
+                      onClick={() => {
+                        setLeague(key)
+                        setClub(clubsOf[key][0].id)
+                      }}
+                    >
+                      {TOP.includes(key) && <CompBadge id={key} />}
+                      {LEAGUES[key].name}
+                    </button>
+                  ))}
+                </div>
                 <div className="clubpick" role="radiogroup" aria-label="Club">
                   {list.map((c) => (
                     <button key={c.id} role="radio" aria-checked={club === c.id} className={club === c.id ? 'chosen' : ''} onClick={() => setClub(c.id)} title={c.name + ' · ' + c.stadium}>
@@ -306,6 +352,7 @@ function Setup({ back, start }) {
                     </button>
                   ))}
                 </div>
+                <ClubFacts c={list.find((c) => c.id === club)} />
               </>
             )}
             {wantNation && (

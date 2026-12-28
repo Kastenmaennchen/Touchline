@@ -1,13 +1,13 @@
 import { addDays, weekday } from './util.js'
-import { fixturesOn, clubFixtures } from './competitions.js'
+import { fixturesOn, clubFixtures, scheduleLeague } from './competitions.js'
+import { LEAGUES } from '../data/leagues.js'
 import { postResult, simulate, quick, full, isUser } from './results.js'
 import { daily, monthly, moods, trackMinutes, hireDefaults } from './people.js'
 import { weekly } from './economy.js'
 import { marketDay, listedInterest, contracts, expire, scouting } from './market.js'
 import { afterMatch, weeklyBoard, jobMarket, works, monthlyBoard } from './board.js'
-import { draws, progress, closeSeason, youthDay, refill, seasonDone, openSeason, begin } from './season.js'
+import { draws, progress, closeSeason, youthDay, refill, seasonDone, openSeason, begin, openingFixtures } from './season.js'
 import { createWorld, takeOver, touchPlayers, squad, defaultTactic } from './world.js'
-import { blank } from './players.js'
 import { nationsMorning, nationsEvening, simulateNations, openNations, afterNation, takeNation } from './nations.js'
 import { mail } from './inbox.js'
 import { brief } from './opponent.js'
@@ -31,10 +31,10 @@ function morning(w) {
       jobMarket(w)
     }
   }
-  if (md.slice(3) === '01' && !w.quiet) {
+  if (md.slice(3) === '01') {
     monthly(w)
     contracts(w)
-    monthlyBoard(w)
+    if (!w.quiet) monthlyBoard(w)
   }
   if (md === '03-15' && !w.quiet) youthDay(w)
   nationsMorning(w)
@@ -47,7 +47,7 @@ export function playDay(w, budget = Infinity) {
   const list = fixturesOn(w, w.date).filter((f) => !f.s && !isUser(w, f)).sort((a, b) => (a.t < b.t ? -1 : 1))
   const t = Date.now()
   for (const f of list) {
-    postResult(w, f, f.real ? { score: f.real, ev: [], lines: [{}, {}], quick: true } : compact(w, f) ? simulateNations(w, f) : full(w, f) ? simulate(w, f) : quick(w, f))
+    postResult(w, f, compact(w, f) ? simulateNations(w, f) : full(w, f) ? simulate(w, f) : quick(w, f))
     if (Date.now() - t > budget) return false
   }
   return true
@@ -108,7 +108,25 @@ export function runTo(w, date, play = null) {
   }
   return out
 }
-// The round-12 start keeps the supplied results and simulates every other competition up to the same date.
+const FIRST = 2026
+// The matchdays of a league in the first season: number, the day a career there begins, and the days of its first and last match.
+// A career begins three days before the matchday, but never before the previous one is over.
+export function matchdays(pack, key) {
+  const list = openingFixtures(key, pack) || scheduleLeague({ seed: '' }, key, Array.from({ length: LEAGUES[key].size }, (_, i) => String(i)), FIRST),
+    out = []
+  for (const f of list) {
+    const m = (out[f.r - 1] ||= { r: f.r, first: f.d, last: f.d })
+    if (f.d < m.first) m.first = f.d
+    if (f.d > m.last) m.last = f.d
+  }
+  out.forEach((m, i) => {
+    const early = addDays(m.first, -3),
+      free = i ? addDays(out[i - 1].last, 1) : early
+    m.start = early > free ? early : free < m.first ? free : m.first
+  })
+  return out
+}
+// Options: pack, seed, manager, club and/or nation, and "from" for a start during the season: { c: league, r: matchday }.
 export function newCareer(options) {
   const steps = careerSteps(options)
   let r = steps.next()
@@ -118,30 +136,30 @@ export function newCareer(options) {
 // The same creation as a generator, so the interface can show progress between days.
 export function* careerSteps(options) {
   yield { date: null, target: null }
-  const w = createWorld({ ...options, club: null })
-  w.quiet = options.start === 'now'
+  const { from } = options,
+    target = from && matchdays(options.pack, from.c)[from.r - 1]?.start
+  if (from && !target) throw Error('There is no matchday ' + from.r)
+  const w = createWorld({ ...options, club: null, start: from ? 'matchday' : 'fresh' })
   openSeason(w, options.pack)
   openNations(w)
-  if (w.quiet) {
-    const target = nowDate(options.pack)
+  if (from) {
+    // Everything before the matchday is simulated. Squads stay as they are: no transfers and no new managers until the career begins.
+    w.from = { c: from.c, r: from.r }
+    w.quiet = options.club ? from.c : 'none'
     while (w.date < target) {
-      advance(w)
+      advance(w, options.budget)
       yield { date: w.date, target }
     }
-    for (const p of Object.values(w.players)) {
-      p.st = blank()
-      p.m0 = 0
-      delete p.lg
-      p.mor = Math.min(p.mor, 80)
-    }
-    w.statsFrom = w.date
-    w.quiet = false
+    for (const p of Object.values(w.players)) p.mor = Math.min(p.mor, 80)
+    delete w.quiet
     w.inbox = []
   }
   if (options.club) {
     takeOver(w, options.club)
     hireDefaults(w)
-    begin(w)
+    begin(w, !!from)
+    // This season's academy intake arrives on 15 March.
+    if (w.date.slice(5) > '03-15' && w.date.slice(5) < '07-01') youthDay(w)
     brief(w)
     mail(w, { k: 'club', from: 'Football operations', title: 'Welcome to ' + w.clubs[options.club].name, text: 'Pick your team on the Tactics page, set the training week and press Continue when you are ready.', link: 'tactics' })
   }
@@ -151,9 +169,5 @@ export function* careerSteps(options) {
   }
   touchPlayers(w)
   return w
-}
-export function nowDate(pack) {
-  const next = pack.fixtures.filter((f) => !f[5]).map((f) => f[4].slice(0, 10)).sort()[0]
-  return addDays(next, -3)
 }
 export { squad, defaultTactic }

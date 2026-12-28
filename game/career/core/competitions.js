@@ -1,4 +1,4 @@
-import { LEAGUES, CUPS, EURO, ACCESS, EURO_2026 } from '../data/leagues.js'
+import { LEAGUES, CUPS, EURO, ACCESS, EURO_2026, NATIONAL_CUP } from '../data/leagues.js'
 import { addDays, nextWeekday, by, daysBetween, weekday, sum } from './util.js'
 import { Rng } from './rng.js'
 
@@ -205,6 +205,7 @@ function entrants(w, key, R) {
     if (e === 'non') list.push(...comp.non)
     else if (e === 'rest') list.push(...w.comps['eng-1'].teams.filter((t) => !comp.euro.includes(t)))
     else if (e === 'euro') list.push(...comp.euro)
+    else if (e.startsWith('feed-')) list.push(...Object.values(w.clubs).filter((c) => c.group === e && !c.league).map((c) => c.id))
     else list.push(...w.comps[e].teams)
   }
   return list
@@ -582,7 +583,7 @@ export function qualify(w) {
     const t = table(w, lg).map((r) => r.id)
     let left = [a, b, c]
     for (const id of t.slice(0, a)) if (add('ucl', id) || out.ucl.includes(id)) left[0]--
-    const cups = lg === 'eng-1' ? [['uel', w.comps.fac?.winner], ['uecl', w.comps.lcup?.winner]] : []
+    const cups = [['uel', w.comps[NATIONAL_CUP[LEAGUES[lg].nation]]?.winner], ...(lg === 'eng-1' ? [['uecl', w.comps.lcup?.winner]] : [])]
     // Cup winners take a place unless already qualified. It then passes to the next league position.
     for (const [k, id] of cups) if (id && w.clubs[id].league && add(k, id)) left[k === 'uel' ? 1 : 2]--
     for (const id of t) {

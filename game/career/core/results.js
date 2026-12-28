@@ -1,5 +1,5 @@
 import { mentalities, defaults, shapes } from '../../data.js'
-import { LEAGUES, EURO, CUPS } from '../data/leagues.js'
+import { LEAGUES, EURO, CUPS, BIG } from '../data/leagues.js'
 import { clamp, addDays, sum, by, daysBetween } from './util.js'
 import { Rng } from './rng.js'
 import { rate, ability, newPlayer, blank } from './players.js'
@@ -106,14 +106,16 @@ export function matchInput(w, f) {
       T = w.tactic
     return { id, setup: { ...JSON.parse(JSON.stringify(T.setup)), set: JSON.parse(JSON.stringify(T.setup.set || {})) }, xi: s.xi.map((p) => p && slim(p)), bench: s.bench.map(slim), user: true, staff: { ...T.rules }, familiarity: clamp(T.fam[T.setup.Formation] ?? 0.45, 0.2, 1), boost: w.training.boost || 0 }
   }
-  const straight = CUPS[f.c]?.straight && !(f.r === 'Final' && f.c === 'lcup') && f.leg !== 2
+  const straight = CUPS[f.c]?.straight && !(f.r === 'Final' && CUPS[f.c].rounds.at(-1).extra) && f.leg !== 2
   return { v: ENGINE, key: w.seed + '/' + f.id, home: side(f.h), away: side(f.a), knockout: deciding(f), extra: !straight, aggregate: agg, neutral: !!f.n }
 }
 export function simulate(w, f) {
   return report(play(createMatch(matchInput(w, f))))
 }
 // Two foreign sides use a compact goals model. It posts through the same path as a full match.
-export const full = (w, f) => !w.quickAll && ((w.clubs[f.h]?.nation === 'ENG' && w.clubs[f.a]?.nation === 'ENG') || isUser(w, f) || (european(f.c) && (w.clubs[f.h].nation === 'ENG' || w.clubs[f.a].nation === 'ENG')))
+// Clubs of the five big leagues play in full against each other, at home, in the cups and in Europe, and so does the manager's own division.
+// While a career is being simulated up to its first day, only the manager's own league gets the full engine (w.quiet names it).
+export const full = (w, f) => !w.quickAll && (!w.quiet || f.c === w.quiet) && ((BIG[w.clubs[f.h]?.league] && BIG[w.clubs[f.a]?.league]) || isUser(w, f) || (w.me.club && f.c === w.clubs[w.me.club].league) || (european(f.c) && !!(BIG[w.clubs[f.h].league] || BIG[w.clubs[f.a].league])) || (!!w.quiet && f.c === w.quiet))
 const poisson = (rng, mean) => {
   const L = Math.exp(-mean)
   let k = 0,

@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useReducer, useRef, useState } from 'react'
 import { BarChart3, Clock3, History, ChartNoAxesCombined, Trophy, MapPin, Users, Radio, Maximize, Minimize, SkipForward, TrendingUp, TrendingDown, ArrowRight, ChevronRight, MessageSquare, Headset, Waypoints, FastForward, Check, TriangleAlert, Target, Wand2, ListVideo, ClipboardList, Binoculars } from 'lucide-react'
 import { Header, Pick, Section, Squad, Tactics, face, resource } from '../../src'
 import { useGame } from './game-context'
-import { Crest, kits as kitsFor, view as viewPlayer, inkOn, rgb, visible, Fact, Inspect, Attributes, level, PhotoCredit, comfort } from './parts'
+import { Crest, kits as kitsFor, view as viewPlayer, inkOn, rgb, visible, Fact, Inspect, Attributes, level, PhotoCredit, comfort, CompBadge } from './parts'
 import Dialog, { useFocus } from './Dialog'
 import Pitch from './Pitch'
 import { StatBars, EventIcon, eventText, ShotMap, Report } from './Schedule'
@@ -33,12 +33,11 @@ const SHOUTS = { Encourage: 'Encourage', 'Demand more': 'Demand more', Praise: '
 const reaction = (v) => (v > 1.5 ? 'The players are fired up.' : v > 0.6 ? 'The players responded well.' : v > -0.1 ? 'The players listened, but nothing much changed.' : 'The message did not land. Some players look unsettled.')
 function Scoreboard({ w, f, snap, clock, stopped, first, kits }) {
   const h = w.clubs[f.h],
-    a = w.clubs[f.a],
-    badge = LEAGUES[f.c]?.badge
+    a = w.clubs[f.a]
   return (
     <section className="scoreboard" aria-label="Score" style={{ '--home': rgb(kits[0][0]), '--away': rgb(kits[1][0]) }}>
       <div className="league">
-        <div className="lion">{badge ? <img src={resource(badge)} alt="" /> : <Trophy />}</div>
+        <div className="lion"><CompBadge id={f.c} /></div>
         <div>
           {compName(w, f.c)}
           <small>

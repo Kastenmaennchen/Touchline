@@ -2,16 +2,16 @@ import React, { useState } from 'react'
 import { Trophy, Mail, CalendarDays, MapPin, Waypoints, ChevronRight, ArrowRight, Landmark, Smile, Wallet, HeartPulse, Info, Zap, Users, Wand2, Binoculars } from 'lucide-react'
 import { resource } from '../../src'
 import { useGame } from './game-context'
-import { Panel, Link, Crest, Mood, Meter } from './parts'
+import { Panel, Link, Crest, Mood, Meter, CompBadge } from './parts'
 import { MailRow } from './Inbox'
 import { FixtureRow } from './Schedule'
+import { STADIUMS } from '../data/stadiums'
 import { table, clubFixtures, compName, aggregate, roundText } from '../core/competitions'
 import { mood } from '../core/board'
 import { dressingRoom } from '../core/people'
 import { windowText } from '../core/market'
-import { mySquad } from '../core/world'
+import { mySquad, myLeague } from '../core/world'
 import { userSheet } from '../core/results'
-import { LEAGUES } from '../data/leagues'
 import { BestTeam } from './BestTeam'
 import { useReport } from './Scout'
 import { signed, dayText, longDay, money, plural, daysBetween } from '../core/util'
@@ -70,21 +70,15 @@ function MatchCard() {
     comp = w.comps[f.c],
     national = [f.h, f.a].includes(w.me.nation) && ![f.h, f.a].includes(w.me.club)
   const tactic = national ? w.natTactic : w.tactic,
-    photo = f.h === 'club:pl:3' && !f.n,
+    photo = f.n ? null : STADIUMS[f.h],
     ready = !!today || !!w.live
   const first = f.leg === 2 ? aggregate(w, comp.rounds.at(-1).ties[f.tie], 1) : null,
     gone = !national && w.tactic ? userSheet(w, f).missing : []
   return (
     <section className="panel matchcard">
-      <div className="arena" style={{ backgroundImage: photo ? 'linear-gradient(180deg,rgba(8,15,32,.65),rgba(10,19,37,.57) 50%,rgba(9,17,33,.88)),url("' + resource('clubs/emirates.jpg') + '")' : 'radial-gradient(ellipse at 0% 45%,' + h.colors[0] + '4d,transparent 52%),radial-gradient(ellipse at 100% 45%,' + a.colors[0] + '4d,transparent 52%),linear-gradient(180deg,#121b2d,#0f1726)' }}>
+      <div className="arena" style={{ backgroundImage: photo ? 'linear-gradient(180deg,rgba(8,15,32,.65),rgba(10,19,37,.57) 50%,rgba(9,17,33,.88)),url("' + resource(photo[0]) + '")' : 'radial-gradient(ellipse at 0% 45%,' + h.colors[0] + '4d,transparent 52%),radial-gradient(ellipse at 100% 45%,' + a.colors[0] + '4d,transparent 52%),linear-gradient(180deg,#121b2d,#0f1726)' }}>
         <div className="matchday">
-          {LEAGUES[f.c]?.badge ? (
-            <span className="lion">
-              <img src={resource(LEAGUES[f.c].badge)} alt="" />
-            </span>
-          ) : (
-            <Trophy />
-          )}
+          <CompBadge id={f.c} />
           {compName(w, f.c)} <i /> {roundText(f)}
           {f.leg ? ' · Leg ' + f.leg : ''}
         </div>
@@ -120,13 +114,13 @@ function MatchCard() {
               show(
                 'Photo credit',
                 <p>
-                  “Emirates Stadium – East stand Club Level” by{' '}
-                  <a href="https://commons.wikimedia.org/wiki/File:Emirates_Stadium_-_East_stand_Club_Level.jpg" target="_blank" rel="noreferrer">
-                    Ed g2s
+                  “{photo[1]}” by{' '}
+                  <a href={photo[5]} target="_blank" rel="noreferrer">
+                    {photo[2]}
                   </a>
                   ,{' '}
-                  <a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noreferrer">
-                    CC BY-SA 3.0
+                  <a href={photo[4]} target="_blank" rel="noreferrer">
+                    {photo[3]}
                   </a>
                   . Displayed with a dark overlay.
                 </p>,
@@ -206,7 +200,7 @@ export default function Home() {
   const { w, go, club, report } = useGame()
   const me = w.me.club ? w.clubs[w.me.club] : null
   const [soon] = useState(5)
-  const league = me?.league || 'eng-1',
+  const league = myLeague(w),
     rows = table(w, league)
   const all = [w.me.club, w.me.nation].filter(Boolean).flatMap((id) => clubFixtures(w, id)).sort((a, b) => (a.d < b.d ? -1 : 1)),
     coming = all.filter((f) => !f.s).slice(0, soon)
@@ -216,7 +210,7 @@ export default function Home() {
     <>
       <div className="homegrid">
         <MatchCard />
-        <Panel title={compName(w, league)} icon={Trophy} side={<Link onClick={() => go('Competitions', league)}>Full table<ChevronRight /></Link>} cls="miniLeague">
+        <Panel title={compName(w, league)} icon={() => <CompBadge id={league} />} side={<Link onClick={() => go('Competitions', league)}>Full table<ChevronRight /></Link>} cls="miniLeague">
           <MiniTable rows={rows} me={w.me.club} clubs={w.clubs} open={club} />
         </Panel>
         <Panel title="Inbox" icon={Mail} side={<Link onClick={() => go('Inbox')}>View inbox<ChevronRight /></Link>} cls="letters">

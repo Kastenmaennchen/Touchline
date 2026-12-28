@@ -1,4 +1,5 @@
 import { SCHEMA } from './world.js'
+import { poundsToEuros } from './util.js'
 
 // Upgrades older saves one version at a time. Add an entry when the save format changes.
 export const migrations = {}
@@ -9,6 +10,13 @@ export function migrate(w) {
     w = up(w)
   }
   return w
+}
+function inEuros(x) {
+  for (const k in x) {
+    if (typeof x[k] === 'string') {
+      if (x[k].includes('£')) x[k] = poundsToEuros(x[k])
+    } else if (x[k] && typeof x[k] === 'object') inEuros(x[k])
+  }
 }
 // Checks a file before anything is stored. Returns the career or throws a readable error.
 export function validate(input) {
@@ -29,6 +37,7 @@ export function validate(input) {
   }
   for (const p of Object.values(w.players)) if (!Array.isArray(p.a) || p.a.length !== 28 || p.a.some((x) => !(x >= 1 && x <= 20)) || (p.club && !w.clubs[p.club])) throw Error('The save is damaged: player data is not valid.')
   if (w.me.club && !w.clubs[w.me.club]) throw Error('The save is damaged: your club is missing.')
+  for (const k of ['inbox', 'market', 'scout', 'money', 'me']) if (w[k]) inEuros(w[k])
   return w
 }
 export const envelope = (w) => ({ app: 'touchline-career', saved: w.date, world: w })

@@ -65,7 +65,7 @@ export function interest(w, p, id) {
 export function demands(w, p, id, role = null) {
   const c = w.clubs[id],
     will = interest(w, p, id),
-    base = Math.max(wageFor(ability(p), c.rep, ageOn(p.born, w.date)), p.club ? p.con?.w * (p.club === id ? 1.04 : 1.08) || 0 : 0)
+    base = Math.max(wageFor(ability(p), c.rep, ageOn(p.born, w.date), c.pay), p.club ? p.con?.w * (p.club === id ? 1.04 : 1.08) || 0 : 0)
   const want = p.club === id ? base * (1 + (p.mor < 45 ? 0.12 : 0) + (yearsLeft(w, p) < 0.6 ? 0.08 : 0)) : base * (1.18 - will * 0.0022)
   const r = role ?? expectedRole(w, p, id)
   const round = (v) => (v > 1e5 ? Math.ceil(v / 5e3) * 5e3 : v > 1e4 ? Math.ceil(v / 1e3) * 1e3 : Math.ceil(v / 50) * 50)
@@ -339,7 +339,7 @@ function buy(w, c, rng, pool) {
     if (interest(w, p, c.id) < 42) continue
     options.push(p)
   }
-  const ranked = options.map((p) => [p, p.club ? asking(w, p) : 0]).filter(([p, fee]) => fee <= cash && wageFor(ability(p), c.rep, ageOn(p.born, w.date)) < Math.max(4000, c.wb * 0.13)).sort((a, b) => ability(b[0]) + (b[0].pot - ability(b[0])) * 0.3 - (b[1] / (cash + 1)) * 3 - (ability(a[0]) + (a[0].pot - ability(a[0])) * 0.3 - (a[1] / (cash + 1)) * 3))
+  const ranked = options.map((p) => [p, p.club ? asking(w, p) : 0]).filter(([p, fee]) => fee <= cash && wageFor(ability(p), c.rep, ageOn(p.born, w.date), c.pay) < Math.max(4000, c.wb * 0.13)).sort((a, b) => ability(b[0]) + (b[0].pot - ability(b[0])) * 0.3 - (b[1] / (cash + 1)) * 3 - (ability(a[0]) + (a[0].pot - ability(a[0])) * 0.3 - (a[1] / (cash + 1)) * 3))
   if (!ranked.length) return
   const [p, fee] = ranked[0]
   if (p.club === w.me.club) return approach(w, c, p, fee, rng)

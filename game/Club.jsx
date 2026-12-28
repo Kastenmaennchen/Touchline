@@ -91,7 +91,7 @@ const mails = [
     'Chief Scout',
     '10:45',
     'Isak leads our shortlist for a mobile centre-forward. He can receive with his back to goal, but he is at his best running into the space between defenders.',
-    'Liverpool value him at around £72m in our latest report. That would leave little room in our budget for a midfielder.',
+    'Liverpool value him at around €83m in our latest report. That would leave little room in our budget for a midfielder.',
     'Transfers',
   ],
   [
@@ -123,14 +123,14 @@ const mails = [
   ],
 ]
 const targets = [
-  ['Alexander Isak', 14, 'Liverpool', 'ST', 27, 72, 'A+'],
-  ['Alejandro Garnacho', 7, 'Aston Villa', 'LW', 22, 48, 'A'],
-  ['Bryan Mbeumo', 1, 'Man Utd', 'RW', 27, 45, 'A'],
-  ['Adam Wharton', 31, 'Crystal Palace', 'DM', 22, 36, 'B+'],
-  ['Milos Kerkez', 14, 'Liverpool', 'LB', 23, 33, 'B+'],
-  ['Murillo', 17, 'Nottm Forest', 'CB', 24, 40, 'B'],
-  ['João Pedro', 8, 'Chelsea', 'ST', 25, 46, 'A'],
-  ['Jarrad Branthwaite', 11, 'Everton', 'CB', 24, 52, 'A'],
+  ['Alexander Isak', 14, 'Liverpool', 'ST', 27, 83, 'A+'],
+  ['Alejandro Garnacho', 7, 'Aston Villa', 'LW', 22, 55, 'A'],
+  ['Bryan Mbeumo', 1, 'Man Utd', 'RW', 27, 52, 'A'],
+  ['Adam Wharton', 31, 'Crystal Palace', 'DM', 22, 41, 'B+'],
+  ['Milos Kerkez', 14, 'Liverpool', 'LB', 23, 38, 'B+'],
+  ['Murillo', 17, 'Nottm Forest', 'CB', 24, 46, 'B'],
+  ['João Pedro', 8, 'Chelsea', 'ST', 25, 53, 'A'],
+  ['Jarrad Branthwaite', 11, 'Everton', 'CB', 24, 60, 'A'],
 ]
 const sessions = [
   'Recovery',
@@ -788,12 +788,12 @@ function Offer({ i, state, details, notify, limit, badge }) {
         <div>
           {club}
           <small>
-            {pos} · Age {age} · Valued at £{value}m
+            {pos} · Age {age} · Valued at €{value}m
           </small>
         </div>
       </div>
       <label>
-        Offer in £ millions
+        Offer in € millions
         <input
           type="number"
           step="1"
@@ -803,7 +803,7 @@ function Offer({ i, state, details, notify, limit, badge }) {
           onChange={(e) => setFee(e.target.value)}
         />
       </label>
-      <small>Available budget £{limit}m</small>
+      <small>Available budget €{limit}m</small>
       <button
         className="primary"
         disabled={!Number.isInteger(Number(fee)) || fee <= 0 || fee > limit}
@@ -822,7 +822,7 @@ function Offer({ i, state, details, notify, limit, badge }) {
 function Transfers({ state, badge, details, notify }) {
   const [filter, show] = useState('Scouting'),
     { shortlist, bids, save } = state
-  const left = 75 - Object.values(bids).reduce((a, b) => a + b, 0)
+  const left = 86 - Object.values(bids).reduce((a, b) => a + b, 0)
   const ids = targets
     .map((_, i) => i)
     .filter(
@@ -846,7 +846,7 @@ function Transfers({ state, badge, details, notify }) {
         </div>
         <span className="budget">
           <Wallet />
-          Available budget <b>£{left}m</b>
+          Available budget <b>€{left}m</b>
         </span>
       </div>
       <div className="listscroll">
@@ -888,7 +888,7 @@ function Transfers({ state, badge, details, notify }) {
               <span>{pos}</span>
               <span>{age}</span>
               <b className="green">{grade}</b>
-              <span>£{val}m</span>
+              <span>€{val}m</span>
               <button
                 className="control"
                 onClick={() =>
@@ -901,7 +901,7 @@ function Transfers({ state, badge, details, notify }) {
                   ])
                 }
               >
-                {bids[i] ? '£' + bids[i] + 'm · Edit' : 'Make Offer'}
+                {bids[i] ? '€' + bids[i] + 'm · Edit' : 'Make Offer'}
               </button>
             </div>
           )

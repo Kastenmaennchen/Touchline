@@ -1,5 +1,5 @@
-import { LEAGUES, EURO, CUPS } from '../data/leagues.js'
-import { clamp, by, ordinal, daysBetween, addDays, monthOf, plural, money } from './util.js'
+import { LEAGUES, EURO, CUPS, NATIONAL_CUP } from '../data/leagues.js'
+import { clamp, by, ordinal, daysBetween, addDays, monthOf, plural, money, withThe } from './util.js'
 import { Rng } from './rng.js'
 import { power, coachFor, takeOver, mine } from './world.js'
 import { table, isLeague, clubFixtures } from './competitions.js'
@@ -7,25 +7,33 @@ import { hireDefaults } from './people.js'
 import { mail } from './inbox.js'
 
 // Season objectives come from the club's standing in its division.
-export function objectives(w, id) {
+// "late" is for a career that begins during the season: the board allows for the position and the cups the manager inherits.
+export function objectives(w, id, late = false) {
   const c = w.clubs[id],
     L = LEAGUES[c.league]
   if (!L) return null
   const rank = [...w.comps[c.league].teams].sort(by((t) => -(power(w, t) * 0.75 + w.clubs[t].rep * 0.25))).indexOf(id) + 1
   const keen = c.owner === 'Demanding' ? -1 : c.owner === 'Patient' ? 1 : 0
-  const pos = clamp(Math.round(rank + keen + (rank > 12 ? -1 : 0)), 1, L.size - (L.down || 0))
   const safe = L.size - (L.down || 0)
-  const text = pos === 1 ? 'Win the ' + L.name : L.tier === 1 && pos <= 5 ? 'Qualify for the Champions League' : L.tier === 1 && pos <= 8 ? 'Qualify for Europe' : L.up && pos <= L.up ? 'Win automatic promotion' : L.playoff && pos <= L.playoff[1] ? 'Reach the play-offs' : pos >= safe - 3 ? 'Avoid relegation' : pos <= L.size / 2 ? 'Finish in the top half' : 'Finish in mid-table'
+  let pos = clamp(Math.round(rank + keen + (rank > 12 ? -1 : 0)), 1, safe)
+  if (late) {
+    const t = table(w, c.league),
+      now = t.findIndex((r) => r.id === id) + 1
+    pos = clamp(Math.round(pos + Math.max(0, now - pos) * (t[now - 1].p / (2 * (L.size - 1)))), 1, safe)
+  }
+  const text = pos === 1 ? 'Win ' + withThe(L.name) : L.tier === 1 && pos <= 5 ? 'Qualify for the Champions League' : L.tier === 1 && pos <= 8 ? 'Qualify for Europe' : L.up && pos <= L.up ? 'Win automatic promotion' : L.playoff && pos <= L.playoff[1] ? 'Reach the play-offs' : pos >= safe - 3 ? 'Avoid relegation' : pos <= L.size / 2 ? 'Finish in the top half' : 'Finish in mid-table'
   const limit = pos === 1 ? 1 : L.tier === 1 && pos <= 5 ? 5 : L.tier === 1 && pos <= 8 ? 8 : L.up && pos <= L.up ? L.up : L.playoff && pos <= L.playoff[1] ? L.playoff[1] : pos >= safe - 3 ? safe : pos <= L.size / 2 ? Math.floor(L.size / 2) : pos + 2
   const out = [{ k: 'league', text, pos: limit, weight: 3 }]
-  if (c.nation === 'ENG') out.push({ k: 'fac', text: L.tier === 1 ? (rank <= 6 ? 'Reach the FA Cup quarter-finals' : 'Reach the FA Cup fourth round') : 'Compete in the FA Cup', round: L.tier === 1 ? (rank <= 6 ? 'Quarter-finals' : 'Fourth round') : 'Third round', weight: 1 })
+  const cup = NATIONAL_CUP[c.nation],
+    title = CUPS[cup]?.name
+  if (cup === 'fac') out.push({ k: 'fac', text: L.tier === 1 ? (rank <= 6 ? 'Reach the FA Cup quarter-finals' : 'Reach the FA Cup fourth round') : 'Compete in the FA Cup', round: L.tier === 1 ? (rank <= 6 ? 'Quarter-finals' : 'Fourth round') : 'Third round', weight: 1 })
+  else if (cup) out.push({ k: cup, text: 'Reach the ' + title + (rank <= 5 ? ' semi-finals' : rank <= 10 ? ' quarter-finals' : ' round of 16'), round: rank <= 5 ? 'Semi-finals' : rank <= 10 ? 'Quarter-finals' : 'Round of 16', weight: 1 })
   for (const k of ['ucl', 'uel', 'uecl']) if (w.comps[k]?.teams?.includes(id)) out.push({ k, text: 'Reach the ' + EURO[k].name + ' ' + (rank <= 3 ? 'quarter-finals' : 'knockout stage'), round: rank <= 3 ? 'Quarter-finals' : 'Knockout play-offs', weight: 1.5 })
   out.push({ k: 'money', text: 'Keep the club in the black', weight: 0.7 })
-  return out
+  return late ? out.filter((o) => ['league', 'money'].includes(o.k) || objectiveState(w, o, id).ok !== false) : out
 }
-const order = ['Preliminary round', 'First round', 'Second round', 'Third round', 'Fourth round', 'Fifth round', 'Knockout play-offs', 'Round of 16', 'Quarter-finals', 'Semi-finals', 'Final']
-export function objectiveState(w, o) {
-  const id = w.me.club
+const order = ['Preliminary round', 'First round', 'Second round', 'Round of 32', 'Third round', 'Fourth round', 'Fifth round', 'Knockout play-offs', 'Round of 16', 'Quarter-finals', 'Semi-finals', 'Final']
+export function objectiveState(w, o, id = w.me.club) {
   if (o.k === 'league') {
     const t = table(w, w.clubs[id].league),
       pos = t.findIndex((r) => r.id === id) + 1
@@ -193,7 +201,7 @@ export function acceptJob(w, id) {
   hireDefaults(w)
   w.me.goals = objectives(w, id)
   w.money.ledger = {}
-  mail(w, { k: 'board', from: 'The board', title: 'Welcome to ' + w.clubs[id].name, text: 'Your main objective is to ' + w.me.goals[0].text.toLowerCase().replace('premier league', 'Premier League').replace('champions league', 'Champions League') + '.', link: 'board' })
+  mail(w, { k: 'board', from: 'The board', title: 'Welcome to ' + w.clubs[id].name, text: 'Your main objective is to ' + w.me.goals[0].text.replace(/^./, (x) => x.toLowerCase()) + '.', link: 'board' })
   return { ok: true, text: 'You are the new manager of ' + w.clubs[id].name + '.' }
 }
 // Requests to the board. Approval depends on confidence and money.
@@ -216,7 +224,7 @@ export function request(w, k) {
     const spare = c.bal * 0.25
     if (mood < 60 || spare < 2e5) return { ok: false, text: 'The board does not feel this is the right time to release more money.' }
     c.tb += Math.round(spare / 1e5) * 1e5
-    return { ok: true, text: 'The board has added £' + (spare / 1e6).toFixed(1) + 'm to your transfer budget.' }
+    return { ok: true, text: 'The board has added ' + money(Math.round(spare / 1e5) * 1e5) + ' to your transfer budget.' }
   }
   if (k === 'wages') {
     if (mood < 58 || c.bal < c.wb * 12) return { ok: false, text: 'The board wants you to work within the current wage budget.' }
@@ -229,7 +237,7 @@ export function request(w, k) {
   c.bal -= cost
   if (c.id === me.club) w.money.ledger.upkeep = (w.money.ledger.upkeep || 0) - cost
   w.works = [...(w.works || []), { k, club: c.id, due: addDays(w.date, 120) }]
-  return { ok: true, text: 'Approved. The work will cost £' + (cost / 1e6).toFixed(1) + 'm and take about four months.' }
+  return { ok: true, text: 'Approved. The work will cost ' + money(cost) + ' and take about four months.' }
 }
 export function works(w) {
   if (!w.works?.length) return

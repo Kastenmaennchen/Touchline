@@ -1,13 +1,14 @@
 import React, { useState } from 'react'
 import { Trophy, CalendarDays, Info, ChevronDown } from 'lucide-react'
 import { useGame } from './game-context'
-import { List, Crest, Tabs, Choice, Face, Fact, Rated, attributeCols, age } from './parts'
+import { List, Crest, Tabs, Choice, Face, Fact, Rated, attributeCols, age, CompBadge } from './parts'
 import { scoreText, FixtureRow } from './Schedule'
 import { table, euroTable, compName, compFixtures, clubFixtures, aggregate, fixture, position, roundText } from '../core/competitions'
 import { groupTable } from '../core/nations'
 import { topList } from '../core/season'
-import { squad, power, teamValue } from '../core/world'
-import { LEAGUES, ACCESS, CUPS, EURO } from '../data/leagues'
+import { squad, power, teamValue, myLeague } from '../core/world'
+import { wageBill } from '../core/economy'
+import { LEAGUES, ACCESS, CUPS, EURO, TOP, NATIONAL_CUP } from '../data/leagues'
 import { WORLD_CUPS } from '../data/nations'
 import { signed, dayText, longDay, money, ordinal, seasonText } from '../core/util'
 import { ability, GROUPS } from '../core/players'
@@ -186,36 +187,50 @@ function rules(w, comp) {
       'Three points for a win and one for a draw. Level clubs are separated by goal difference, then goals scored.',
       a ? 'The top ' + a[0] + ' enter the Champions League. The next ' + a[1] + ' enter the Europa League and the one after that the Conference League. Cup winners can take a place too.' : 'The top ' + L.up + ' are promoted. Places ' + L.playoff.join(' to ') + ' meet in the play-offs for one more place.',
       'The bottom ' + L.down + ' are relegated.',
-      ...(L.quick ? ['Matches between two clubs in this league use a faster goals model, so they have scorers but no full match statistics.'] : []),
+      ...(TOP.includes(comp.id) ? [] : ['Unless you manage in this league, its matches use a faster goals model, so they have scorers but no full match statistics.']),
       ...(comp.id === 'eng-2' ? ['The play-offs grew to six clubs for 2026/27. The exact pairings of the first round (5th v 8th and 6th v 7th) are our assumption.'] : []),
     ]
   }
   if (E) return ['36 clubs play ' + E.games + ' league-phase matches against different opponents drawn from ' + E.pots + ' pots.', 'The top eight go straight to the round of 16. Places 9 to 24 meet in the knockout play-offs. The rest are out.', 'Knockout ties have two legs, with extra time and penalties when level. The final is a single match.', ...(comp.id === 'uecl' ? ['The 2026/27 field comes from a secondary summary and has not been checked against an official list.'] : [])]
-  if (CUPS[comp.id]?.rounds.length === 1) return [comp.id === 'usc' ? 'The winners of last season’s Champions League and Europa League meet once on neutral ground.' : 'Last season’s champions meet the FA Cup winners. If one club won both, the league runners-up take part.', 'A level match goes straight to penalties.']
-  if (CUPS[comp.id]) return ['Ties are drawn at random before each round.', CUPS[comp.id].straight ? 'Level matches go straight to penalties. The semi-finals have two legs.' : 'Level matches go to extra time and penalties. There are no replays.', ...(comp.id === 'lcup' ? ['Clubs in European competitions enter in the third round.'] : [])]
+  if (CUPS[comp.id]?.rounds.length === 1) return [comp.id === 'usc' ? 'The winners of last season’s Champions League and Europa League meet once on neutral ground.' : 'Last season’s champions meet the winners of the ' + CUPS[NATIONAL_CUP[CUPS[comp.id].nation]].name + '. If one club won both, the league runners-up take part.', 'A level match goes straight to penalties.']
+  if (CUPS[comp.id]) {
+    const C = CUPS[comp.id],
+      four = C.rounds.length === 2,
+      feeds = C.rounds[0].enter?.some((e) => e.startsWith('feed-'))
+    return [
+      four ? 'Last season’s champions, cup winners and the runners-up of both competitions meet on neutral ground.' : 'Ties are drawn at random before each round.',
+      ...(feeds ? ['The field is the top division and the leading clubs of the second one, so the early rounds are left out. The strongest ' + C.rounds[0].byes + ' clubs enter one round later.'] : []),
+      (C.straight ? 'Level matches go straight to penalties.' : 'Level matches go to extra time and penalties. There are no replays.') + (C.rounds.some((r) => r.legs) ? ' The semi-finals have two legs.' : ''),
+      ...(comp.id === 'lcup' ? ['Clubs in European competitions enter in the third round.'] : []),
+      ...(Object.values(NATIONAL_CUP).includes(comp.id) ? ['The winners qualify for the Europa League unless they are already in Europe.'] : []),
+    ]
+  }
   if (comp.type === 'playoff') return ['Semi-finals have two legs. The final is played once at a neutral ground, and the winner is promoted.']
   if (WORLD_CUPS[comp.id]) return ['A knockout competition for the leading clubs of ' + WORLD_CUPS[comp.id].conf + '. The format is simplified, and results use a faster goals model.']
   return ['International formats are simplified. Groups play home and away in qualifying and once at the finals. Team strengths are Touchline estimates.']
 }
 export function Competitions() {
   const { w, arg } = useGame()
-  const mineLeague = w.clubs[w.me.club]?.league || 'eng-1',
+  const mineLeague = myLeague(w),
     [key, open] = useState(arg && w.comps[arg] ? arg : mineLeague)
-  const comp = w.comps[key] || w.comps['eng-1'],
+  const comp = w.comps[key] || w.comps[mineLeague],
     type = comp.type
   const views = type === 'league' ? ['Table', 'Fixtures', 'Statistics', 'Rules', 'History'] : type === 'euro' ? ['Table', ...(comp.rounds.length ? ['Knockout'] : []), 'Fixtures', 'Rules', 'History'] : type === 'nations' ? [...(comp.groups?.length ? ['Groups'] : []), ...(comp.rounds?.length ? ['Knockout'] : []), 'Fixtures', 'Rules'] : type === 'friendly' ? ['Fixtures'] : ['Knockout', 'Fixtures', 'Rules', 'History']
   const [tab, setTab] = useState(views[0]),
     view = views.includes(tab) ? tab : views[0]
   const order = { league: 0, cup: 1, playoff: 1, euro: 2, world: 3, nations: 4, friendly: 5 },
     label = ['Leagues', 'Domestic cups', 'Europe', 'Other confederations', 'International', 'Other']
-  const group = (c) => (c.id === 'usc' ? 2 : order[c.type])
-  const list = Object.values(w.comps).filter((c) => c.type !== 'friendly' && c.id !== 'nat-fri' && c.season === w.season).sort((a, b) => group(a) - group(b))
+  const group = (c) => (c.id === 'usc' ? 2 : order[c.type]),
+    home = LEAGUES[mineLeague].nation,
+    // The five big leagues first, cups of the manager's own country first
+    rank = (c) => (c.type === 'league' ? (TOP.includes(c.id) ? TOP.indexOf(c.id) : 9) : CUPS[c.id]?.nation === home ? 0 : 1)
+  const list = Object.values(w.comps).filter((c) => c.type !== 'friendly' && c.id !== 'nat-fri' && c.season === w.season).sort((a, b) => group(a) - group(b) || rank(a) - rank(b))
   const past = [...w.history.seasons].reverse().filter((s) => s.champs[key])
   return (
     <section className="panel listpanel comps">
       <div className="listbar comphead">
         <label className="choice bigselect">
-          <Trophy />
+          <CompBadge id={key} />
           <select value={key} aria-label="Competition" onChange={(e) => (open(e.target.value), setTab(''))}>
             {label.map((l, i) => {
               const items = list.filter((c) => group(c) === i)
@@ -301,6 +316,16 @@ export function ClubCard({ id }) {
             {list.length > 0 && <Fact label="First-team level">{Math.round(power(w, id))}</Fact>}
             {!nation && <Fact label="Reputation">{Math.round(c.rep)}/100</Fact>}
           </div>
+          {c.inc != null && c.league && (
+            <div className="factrow">
+              <Fact label="Income a year">{money(c.inc)}</Fact>
+              <Fact label="Player wages a year">{money(wageBill(w, id) * 52)}</Fact>
+              <Fact label="Transfer budget">{money(c.tb)}</Fact>
+              <Fact label="Training ground">{c.fac.train}/20</Fact>
+              <Fact label="Youth academy">{c.fac.youth}/20</Fact>
+              <Fact label="Medical centre">{c.fac.medical}/20</Fact>
+            </div>
+          )}
           <div className="twocol tight">
             <div>
               <h3>

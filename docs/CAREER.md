@@ -30,10 +30,13 @@ The first build needs `npm ci`. `npm run offline` writes the whole game into one
 
 | Area | Implemented |
 | --- | --- |
-| Start | Fresh season on 1 July 2026, or round 12 with the 110 real results kept. Any club in 8 leagues, any of 148 countries, or both |
+| Start | Fresh season on 1 July 2026, or any matchday of your league. Everything before that matchday is simulated: tables, cups, Europe, internationals, player statistics, injuries and development. Your own league uses the full match engine if it is English, all other matches the quick model. Nobody changes clubs and no manager is replaced before the career begins, not even in January. The board allows for the position you inherit. Any club in 8 leagues, any of 148 countries (matchdays follow the Premier League), or both |
 | Squads | Real squads, managers, shirt numbers and loans for nearly every club in the game, and real call-ups for the national teams. An older career can switch to them during its first season, in Settings |
 | Attributes | All 28 attributes and the overall ability are shown as numbers for every player, in profiles, squad lists, club pages, the tactics editor and during matches. Potential stays a range until a player is scouted |
-| Photos | 5,174 player photos from Wikimedia Commons. The credit is on each profile. Everyone else shows initials |
+| Photos | 5,386 player photos from Wikimedia Commons. The credit is on each profile. Everyone else shows initials |
+| Club finances | All 96 clubs of the five big leagues, the Championship and the second divisions have their own income, wage bill, transfer budget, owners and facility levels, researched in December 2026. Income, running costs and owner support are set so that a club can afford its normal spending. Success, relegation, parachute payments and European prize money change it from season to season. Every club's figures are on its page |
+| Five big leagues | Premier League, La Liga, Serie A, Bundesliga and Ligue 1 are treated alike: real 2026/27 fixture lists, full match engine, national cup, super cup from the second season, European places for cup winners. England's lower divisions use the quick model unless you manage there |
+| Money | Shown and typed in euros. Amounts are stored in pounds and converted at a fixed €1.15 to £1 (`EURO` in `core/util.js`), an assumption that never changes during a career. Messages in older careers are converted when they are opened |
 | Positions | A third of the players know two to five positions. Profiles show a pitch with the ability in each one, the tactics board colours the slots that suit the selected player, and line-ups, substitutions, transfer searches and scouting all use them. Playing a position he knows costs a player 4% of his ability. Covering a related one costs about 7% to 18% |
 | Match engine | Every pass, duel and shot is simulated from attributes, tactics, condition, morale and familiarity. Watching, speeding up, skipping and instant results give the same match |
 | Player movement | Every player has his own acceleration and a top speed from his Pace. Without the ball they run in behind, overlap, come short, arrive late in the box and change places. Defenders track runners and press. `core/motion.js` adds this to the picture only, the result never depends on it |
@@ -49,7 +52,7 @@ The first build needs `npm ci`. `npm run offline` writes the whole game into one
 | Club | Training, development and decline, condition, morale, conversations, promises, contracts, transfers, loans, scouting for potential, youth intake, staff, facilities, budgets and ledger |
 | Career | Board objectives and confidence, reputation, dismissal, resignations, vacancies and offers, season review, history and records |
 | England | Four divisions, promotion, relegation, play-offs, FA Cup, EFL Cup, and the Community Shield from the second season |
-| Abroad | La Liga, Bundesliga, Serie A and Ligue 1 |
+| Spain, Italy, Germany, France | La Liga, Serie A, Bundesliga and Ligue 1 with real fixture lists, the Copa del Rey, Coppa Italia, DFB-Pokal and Coupe de France, and four super cups from the second season |
 | Continental | Champions, Europa and Conference League with 36-club league phases, the UEFA Super Cup from the second season, champions' competitions in the other five confederations, Club World Cup |
 | National teams | Call-ups, breaks, friendlies, Nations League, World Cup with qualifying in all six confederations, and continental championships everywhere except Oceania |
 | Saves | Autosave, two older checkpoints, resume in the middle of a match, export and import with checks. A damaged file is refused and never overwrites a career |
@@ -66,7 +69,8 @@ The first build needs `npm ci`. `npm run offline` writes the whole game into one
 - CONMEBOL qualifying is eight matches. Nations League divisions are reseeded by rating. AFCON and the Gold Cup are held every odd summer. The 2030 World Cup cycle is simplified.
 
 **Simulation**
-- Matches between two foreign clubs, and national matches you do not manage, use a compact goals model instead of the full engine.
+- Matches in England's lower divisions, between two clubs outside the five big leagues, and national matches you do not manage use a compact goals model instead of the full engine.
+- The cups of Spain, Italy, Germany and France begin with the last 32: the top division and the seven or eight leading clubs of the second one. Second divisions outside England are not simulated.
 - Over ten seasons the average quality of the Premier League rises by two to three points out of 100.
 - Focusing play through the middle is weaker than the other options between equal teams (1.21 against about 1.37 points a game).
 
@@ -74,7 +78,7 @@ The first build needs `npm ci`. `npm run offline` writes the whole game into one
 - Squads outside the Premier League come from Wikipedia and can contain mistakes or be a few weeks old.
 - A few small clubs have no squad list and use generated players. 118 clubs have their real badge. All others, including the 20 in the Premier League, use a neutral shield, because there is no current, free version.
 - Six in ten players have no photo and show their initials, because there is no free picture with one clear face.
-- `Touchline-Career.html` is 27 MB, mostly photos. They use the AVIF format, so a browser from before 2023 may show initials instead.
+- `Touchline-Career.html` is 20 MB, mostly photos. They use the AVIF format, so a browser from before 2023 may show initials instead.
 - All abilities and all finances are estimates or fiction. See [sources and rights](../game/SOURCES-CAREER.md).
 
 **Not built**
@@ -84,7 +88,7 @@ The first build needs `npm ci`. `npm run offline` writes the whole game into one
 
 | Check | Result on 25 and 26 December 2026 |
 | --- | --- |
-| `npm test` | 99 of 99 pass |
+| `npm test` | 109 of 109 pass |
 | Assistant's plan against the standard tactics, a league season, 10 times each | Arsenal 2.24 points a match instead of 1.87, Everton 1.70 instead of 1.51, Hull City 1.36 instead of 1.09 |
 | Favourite roles, one Everton match, 600 times | 2.35 points with favourite roles, 2.03 with the default ones |
 | Scout reports, club and country, July to November | One for every match, always the day before |
@@ -96,6 +100,7 @@ The first build needs `npm ci`. `npm run offline` writes the whole game into one
 | Movement levels on screen, players away from the ball | Average distance from their own place in attack: Strict 4.2 m, Normal 6.1 m, Free 8.3 m |
 | Set pieces, average over 700 league matches | 9.5 corners a match. About 4 in 100 lead to a goal. Average goals per match are the same as before (2.8) |
 | Set-piece orders, 2,500 or more single corners each | 4.1 goals per 100 with everyone back, 5.4 with the automatic plan, 7.4 with everyone forward. Goals conceded on the break rise from 0.5 to 1.2 |
+| Starting at a matchday | 6 seconds for matchday 25 of the Premier League in the browser. All 330 goals of the first 11 matchdays in a test belong to a player |
 | Matches started before set-piece plans, movement, ways to defend or preferred roles | 180 of 180 replay exactly as before |
 | Watching a match in Key moments | About 5 minutes at normal speed, 0.8 of them for corners and free kicks |
 | Movement on screen, before and after | Average speed 6.1 to 4.1 m/s, top speed 42 to 18 m/s, jerk down by three quarters. The man on the ball is within 2 m of his spot 90% of the time |

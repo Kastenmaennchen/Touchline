@@ -9,11 +9,14 @@ export const LEAGUES = {
   'eng-2': { name: 'Championship', nation: 'ENG', tier: 2, size: 24, up: 2, playoff: [3, 8], down: 3, above: 'eng-1', below: 'eng-3', slots: efl, times: ['12:30', '15:00'], tv: 11e6, merit: 0.12e6 },
   'eng-3': { name: 'League One', nation: 'ENG', tier: 3, size: 24, up: 2, playoff: [3, 6], down: 4, above: 'eng-2', below: 'eng-4', slots: lower, times: ['15:00'], tv: 2.2e6, merit: 0.03e6 },
   'eng-4': { name: 'League Two', nation: 'ENG', tier: 4, size: 24, up: 3, playoff: [4, 7], down: 2, above: 'eng-3', slots: lower, times: ['15:00'], tv: 1.5e6, merit: 0.02e6 },
-  'esp-1': { name: 'La Liga', nation: 'ESP', tier: 1, size: 20, down: 3, slots: pl, times: ['14:00', '16:15', '18:30', '21:00'], tv: 52e6, merit: 3.4e6, quick: true },
-  'ger-1': { name: 'Bundesliga', nation: 'GER', tier: 1, size: 18, down: 2, slots: eighteen, times: ['15:30', '18:30', '17:30'], tv: 46e6, merit: 2.8e6, quick: true },
-  'ita-1': { name: 'Serie A', nation: 'ITA', tier: 1, size: 20, down: 3, slots: pl, times: ['15:00', '18:00', '20:45'], tv: 44e6, merit: 2.4e6, quick: true },
-  'fra-1': { name: 'Ligue 1', nation: 'FRA', tier: 1, size: 18, down: 2, slots: eighteen, times: ['17:00', '19:00', '21:00'], tv: 24e6, merit: 1.5e6, quick: true },
+  'esp-1': { name: 'La Liga', nation: 'ESP', tier: 1, size: 20, down: 3, slots: pl, times: ['14:00', '16:15', '18:30', '21:00'], tv: 31e6, merit: 1.4e6 },
+  'ger-1': { name: 'Bundesliga', nation: 'GER', tier: 1, size: 18, down: 2, slots: eighteen, times: ['15:30', '18:30', '17:30'], tv: 26e6, merit: 1.3e6 },
+  'ita-1': { name: 'Serie A', nation: 'ITA', tier: 1, size: 20, down: 3, slots: pl, times: ['15:00', '18:00', '20:45'], tv: 23e6, merit: 1.05e6 },
+  'fra-1': { name: 'Ligue 1', nation: 'FRA', tier: 1, size: 18, down: 2, slots: eighteen, times: ['17:00', '19:00', '21:00'], tv: 7e6, merit: 0.45e6 },
 }
+// Europe's five big leagues. Their clubs carry extra weight in reputation.
+export const BIG = { 'eng-1': 3, 'esp-1': 3, 'ita-1': 3, 'ger-1': 3, 'fra-1': 2 }
+export const TOP = ['eng-1', 'esp-1', 'ita-1', 'ger-1', 'fra-1']
 // European places by finishing position: Champions League, Europa League, Conference League.
 export const ACCESS = {
   'eng-1': [5, 2, 1],
@@ -22,10 +25,16 @@ export const ACCESS = {
   'ger-1': [4, 2, 1],
   'fra-1': [4, 2, 1],
 }
+// Each country's main cup, and the super cup between its winner and the champions
+export const NATIONAL_CUP = { ENG: 'fac', ESP: 'rey', ITA: 'coppa', GER: 'pokal', FRA: 'coupe' }
+export const SUPER_CUP = { ENG: 'shield', ESP: 'sesp', ITA: 'sita', GER: 'sger', FRA: 'sfra' }
 export const CUPS = {
   fac: {
     name: 'FA Cup',
     short: 'FA Cup',
+    nation: 'ENG',
+    shared: true, // both clubs share the gate
+    crowd: 87000,
     prize: [0.05e6, 0.08e6, 0.12e6, 0.13e6, 0.25e6, 0.5e6, 1.1e6, 2.2e6],
     rounds: [
       { name: 'First round', week: 11, enter: ['eng-3', 'eng-4', 'non'] },
@@ -41,6 +50,8 @@ export const CUPS = {
   lcup: {
     name: 'EFL Cup',
     short: 'EFL Cup',
+    nation: 'ENG',
+    crowd: 87000,
     straight: true, // level ties before the final go straight to penalties
     prize: [0.01e6, 0.02e6, 0.03e6, 0.05e6, 0.08e6, 0.15e6, 0.3e6],
     rounds: [
@@ -53,7 +64,72 @@ export const CUPS = {
       { name: 'Final', week: 30, day: 1, neutral: true, extra: true },
     ],
   },
-  shield: { name: 'Community Shield', short: 'Shield', straight: true, rounds: [{ name: 'Final', week: -1, day: 1, neutral: true }] },
+  shield: { name: 'Community Shield', short: 'Shield', nation: 'ENG', crowd: 87000, straight: true, rounds: [{ name: 'Final', week: -1, day: 1, neutral: true }] },
+  // The cups of the other big leagues. The field is the top division and the leading clubs of the second one, so early rounds are left out.
+  rey: {
+    name: 'Copa del Rey',
+    short: 'Copa del Rey',
+    nation: 'ESP',
+    shared: true,
+    crowd: 70000,
+    prize: [0.05e6, 0.15e6, 0.3e6, 0.6e6, 1.5e6],
+    rounds: [
+      { name: 'Round of 32', week: 16, day: 4, enter: ['esp-1', 'feed-esp-1'], byes: 4 },
+      { name: 'Round of 16', week: 20, day: 4 },
+      { name: 'Quarter-finals', week: 23, day: 4 },
+      { name: 'Semi-finals', week: 24, day: 4, legs: 2, second: { week: 27, day: 4 } },
+      { name: 'Final', week: 35, neutral: true },
+    ],
+  },
+  coppa: {
+    name: 'Coppa Italia',
+    short: 'Coppa Italia',
+    nation: 'ITA',
+    straight: true,
+    crowd: 67000,
+    prize: [0.08e6, 0.2e6, 0.6e6, 1.1e6, 3.6e6],
+    rounds: [
+      { name: 'Round of 32', week: 4, day: 4, enter: ['ita-1', 'feed-ita-1'], byes: 4 },
+      { name: 'Round of 16', week: 14, day: 4 },
+      { name: 'Quarter-finals', week: 24, day: 4 },
+      { name: 'Semi-finals', week: 27, day: 4, legs: 2, second: { week: 32, day: 4 } },
+      { name: 'Final', week: 38, day: 4, neutral: true, extra: true },
+    ],
+  },
+  pokal: {
+    name: 'DFB-Pokal',
+    short: 'DFB-Pokal',
+    nation: 'GER',
+    crowd: 74000,
+    prize: [0.36e6, 0.72e6, 1.45e6, 2.9e6, 3.7e6],
+    rounds: [
+      { name: 'Second round', week: 9, day: 4, enter: ['ger-1', 'feed-ger-1'], byes: 6 },
+      { name: 'Round of 16', week: 14, day: 4 },
+      { name: 'Quarter-finals', week: 24, day: 3 },
+      { name: 'Semi-finals', week: 32, day: 4 },
+      { name: 'Final', week: 40, neutral: true },
+    ],
+  },
+  coupe: {
+    name: 'Coupe de France',
+    short: 'Coupe de France',
+    nation: 'FRA',
+    straight: true,
+    crowd: 78000,
+    prize: [0.05e6, 0.1e6, 0.25e6, 0.6e6, 1e6],
+    rounds: [
+      { name: 'Round of 32', week: 17, day: 1, enter: ['fra-1', 'feed-fra-1'], byes: 7 },
+      { name: 'Round of 16', week: 23, day: 4 },
+      { name: 'Quarter-finals', week: 27, day: 4 },
+      { name: 'Semi-finals', week: 32, day: 4 },
+      { name: 'Final', week: 39, neutral: true },
+    ],
+  },
+  // Super cups follow from last season's champions and cup winners, so they start in the second season.
+  sesp: { name: 'Supercopa de España', short: 'Supercopa', nation: 'ESP', crowd: 60000, prize: [1.2e6, 1.7e6], rounds: [{ name: 'Semi-finals', week: 19, day: 4, neutral: true }, { name: 'Final', week: 20, day: 1, neutral: true }] },
+  sita: { name: 'Supercoppa Italiana', short: 'Supercoppa', nation: 'ITA', straight: true, crowd: 60000, prize: [1.4e6, 2.8e6], rounds: [{ name: 'Semi-finals', week: 19, day: 4, neutral: true }, { name: 'Final', week: 20, day: 1, neutral: true }] },
+  sger: { name: 'Franz Beckenbauer Supercup', short: 'Supercup', nation: 'GER', straight: true, crowd: 66000, prize: [0.9e6], rounds: [{ name: 'Final', week: 0, neutral: true }] },
+  sfra: { name: 'Trophée des Champions', short: 'Trophée', nation: 'FRA', straight: true, crowd: 55000, prize: [0.5e6], rounds: [{ name: 'Final', week: -1, neutral: true }] },
   // Last season's Champions League and Europa League winners, on the Wednesday before the league starts
   usc: { name: 'UEFA Super Cup', short: 'Super Cup', straight: true, prize: [1e6], rounds: [{ name: 'Final', week: -1, day: 4, neutral: true }] },
 }

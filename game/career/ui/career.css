@@ -3471,3 +3471,103 @@ button.minirow:hover:not(.us) {
     font-size: 13px;
   }
 }
+
+/* Competition logos and the league picker */
+.complogo {
+  display: inline-grid;
+  grid-template: 100% / 100%;
+  place-items: center;
+  flex: none;
+  width: 28px;
+  height: 28px;
+  padding: 3px;
+  border-radius: 7px;
+  background: #eef2f9;
+}
+
+.complogo img {
+  display: block;
+  min-width: 0;
+  min-height: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  filter: none;
+  opacity: 1;
+}
+.career .lion .complogo {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+  align-self: center;
+}
+.career .lion {
+  display: grid;
+  overflow: visible;
+}
+.paneltop h2 .complogo {
+  width: 22px;
+  height: 22px;
+  padding: 2px;
+  border-radius: 6px;
+}
+.bigselect .complogo {
+  width: 26px;
+  height: 26px;
+}
+.leaguepick {
+  display: grid;
+  grid-template-columns: repeat(15, 1fr);
+  gap: 8px;
+}
+.leaguepick button {
+  grid-column: span 5;
+  min-width: 0;
+  padding: 9px 6px;
+  border: 1px solid #2d384b;
+  border-radius: 8px;
+  background: #121927;
+  font-size: 12.5px;
+  white-space: normal;
+}
+.leaguepick .top {
+  grid-column: span 3;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px 4px 10px;
+  font-weight: 650;
+}
+.leaguepick .complogo {
+  width: 42px;
+  height: 42px;
+  padding: 5px;
+  border-radius: 10px;
+}
+.leaguepick .top > svg {
+  width: 30px;
+  height: 42px;
+}
+.leaguepick button:hover {
+  border-color: #628cda;
+}
+.leaguepick .chosen {
+  background: #213456;
+  border-color: #5490f5;
+  box-shadow: inset 0 0 0 1px #5490f5;
+}
+.clubfacts {
+  padding-top: 12px;
+  border-top: 1px solid #263145;
+}
+@media (max-width: 560px) {
+  .leaguepick {
+    gap: 6px;
+  }
+  .leaguepick .top {
+    font-size: 11px;
+  }
+  .leaguepick .complogo {
+    width: 34px;
+    height: 34px;
+  }
+}

@@ -8,7 +8,7 @@ import { PLAYING, squadRole, minuteShare, CHATS, canChat, chat, FOCUS, dressingR
 import { seen, asking, demands, interest, renew, release, contractEnd, assign, verdict, windowOf, windowText } from '../core/market'
 import { wageBill } from '../core/economy'
 import { person } from '../core/nations'
-import { money, dayText, daysBetween, seasonText, plural } from '../core/util'
+import { money, fromEuros, EURO, dayText, daysBetween, seasonText, plural } from '../core/util'
 import { Offer } from './Market'
 
 const posOrder = (p) => POSITIONS.indexOf(p.pos)
@@ -334,14 +334,15 @@ function Release({ p }) {
 // Wage, length and role are shared by renewals and transfers.
 export function TermsForm({ p, d, submit, label, bonus = false, room }) {
   const { w } = useGame()
-  const [wage, setWage] = useState(d.w),
+  // Starts at his demand, rounded up to an even amount
+  const [wage, setWage] = useState(() => { const even = d.w > 20000 ? 500 : 10; return Math.ceil((d.w * EURO) / even) * even }),
     [years, setYears] = useState(Math.min(5, d.years)),
     [role, setRole] = useState(d.role),
     [fee, setFee] = useState(0)
   return (
     <div className="terms">
       <label className="textfield">
-        Weekly wage (£)
+        Weekly wage (€)
         <input type="number" min="250" step={d.w > 20000 ? 1000 : 50} value={wage} onChange={(e) => setWage(e.target.value)} />
         <small>
           He expects about {money(d.w)}. {room != null && 'Room in the wage budget: ' + money(Math.max(0, room)) + '.'}
@@ -351,11 +352,11 @@ export function TermsForm({ p, d, submit, label, bonus = false, room }) {
       <Choice label="Role" value={role} set={(v) => setRole(+v)} options={PLAYING.map((t, i) => [i, t])} />
       {bonus && (
         <label className="textfield">
-          Signing bonus (£)
+          Signing bonus (€)
           <input type="number" min="0" step="10000" value={fee} onChange={(e) => setFee(e.target.value)} />
         </label>
       )}
-      <button className="primary" disabled={!(wage > 0)} onClick={() => submit({ wage: Math.round(+wage), years, role, bonus: Math.round(+fee) || 0 })}>
+      <button className="primary" disabled={!(wage > 0)} onClick={() => submit({ wage: fromEuros(+wage, d.w), years, role, bonus: fromEuros(+fee) || 0 })}>
         <FileSignature />
         {label}
       </button>

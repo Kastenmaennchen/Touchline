@@ -1,6 +1,8 @@
 import { shapes, defaults } from '../../data.js'
 import { premier, championship, leagueOne, leagueTwo, nonLeague, spain, germany, italy, france, europe, feeders } from '../data/clubs.js'
-import { LEAGUES } from '../data/leagues.js'
+import { LEAGUES, BIG, TOP } from '../data/leagues.js'
+import { financeOf } from '../data/finance.js'
+import { openBooks } from './economy.js'
 import { namesFor } from '../data/names.js'
 import { squadRows, managerOf, groundOf, packLoan, packTraits, packNation, packCaps, packRoles, VERSION, ROLES } from '../data/squads.js'
 import { Rng } from './rng.js'
@@ -80,7 +82,7 @@ export function giveNumber(w, p, list = squad(w, p.club)) {
 export function contractFor(rng, w, p, club, years) {
   const y = years ?? (ageOn(p.born, w.date) > 32 ? rng.int(1, 2) : rng.int(1, 4))
   const late = +w.date.slice(5, 7) > 6 ? 1 : 0
-  return { w: wageFor(ability(p), w.clubs[club].rep, ageOn(p.born, w.date)), end: +w.date.slice(0, 4) + y - 1 + late + '-06-30' }
+  return { w: wageFor(ability(p), w.clubs[club].rep, ageOn(p.born, w.date), w.clubs[club].pay), end: +w.date.slice(0, 4) + y - 1 + late + '-06-30' }
 }
 // Fills a club that has no players yet: the real squad where there is one, otherwise generated and flagged names.
 export function ensureSquad(w, id) {
@@ -155,8 +157,9 @@ export function setupClub(w, club, league, group, nation) {
   const rng = new Rng(w.seed + '/club/' + c.id),
     tier = league ? LEAGUES[league].tier : nation === 'ENG' ? 5 : 1
   const size = clamp((c.capacity - 12000) / 9000, -1.4, 5)
-  const rep = Math.round(clamp(c.strength * 0.9 + size * 1.6 + (league === 'eng-1' ? 5 : 0), 20, 95))
-  const scale = Math.exp((c.strength - 60) * 0.105) * (nation === 'ENG' && tier === 1 ? 1.25 : 1)
+  const rep = Math.round(clamp(c.strength * 0.9 + size * 1.6 + (BIG[league] || 0), 20, 95))
+  const scale = Math.exp((c.strength - 60) * 0.105)
+  const real = financeOf(c.id)
   w.clubs[c.id] = {
     ...c,
     league,
@@ -174,6 +177,7 @@ export function setupClub(w, club, league, group, nation) {
     fam: 0.72,
     fans: 60,
   }
+  if (real) Object.assign(w.clubs[c.id], { owner: real.owner, fac: { ...real.fac } })
 }
 export function coachFor(w, rng, nation, rep) {
   const nat = nationality(rng, nation, 2),
@@ -234,10 +238,10 @@ export function createWorld({ pack, seed, club, manager = {}, start = 'fresh' })
   for (const r of pack.players) if (packLoan(r.id)) w.players[r.id].loan = { to: packLoan(r.id), until: loanEnd(w), share: 0.6 }
   fillWorld(w)
   for (const c of Object.values(w.clubs)) {
-    if (squad(w, c.id).length) {
-      c.formation = bestFormation(squad(w, c.id))
-      c.wb = Math.round((sum(owned(w, c.id), (p) => p.con.w) * 1.12) / 1e4) * 1e4
-    }
+    if (!squad(w, c.id).length) continue
+    c.formation = bestFormation(squad(w, c.id))
+    c.wb = Math.round((sum(owned(w, c.id), (p) => p.con.w) * 1.12) / 1e4) * 1e4
+    openBooks(w, c, true)
   }
   if (club) takeOver(w, club)
   return w
@@ -277,3 +281,8 @@ export const strongest = (w, league) => [...w.comps[league].teams].sort(by((id) 
 export const formationShape = (f) => shapes[f]
 export { POSITIONS }
 export const day = (w, n) => addDays(w.date, n)
+// The league a manager cares about first: his club's, else that of his national team or home country.
+export const myLeague = (w) => {
+  const of = (nation) => TOP.find((k) => LEAGUES[k].nation === nation)
+  return w.clubs[w.me.club]?.league || of(w.me.nation?.slice(4)) || of(w.me.nat) || TOP[0]
+}

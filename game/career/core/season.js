@@ -1,11 +1,12 @@
-import { LEAGUES, CUPS, EURO } from '../data/leagues.js'
-import { addDays, by, clamp, ageOn, ordinal, seasonText, weekday, sum, avg } from './util.js'
+import { LEAGUES, CUPS, EURO, BIG, TOP, NATIONAL_CUP, SUPER_CUP } from '../data/leagues.js'
+import { addDays, by, clamp, ageOn, ordinal, seasonText, weekday, sum, avg, money, withThe } from './util.js'
+import { FIXTURES } from '../data/fixtures.js'
 import { Rng } from './rng.js'
 import { ability, newPlayer, blank, plays } from './players.js'
 import { bestFormation, bans } from './tactics.js'
-import { squad, owned, power, touchPlayers, giveNumber, contractFor, ensureSquad, nationality, pairPos, mine, mySquad } from './world.js'
+import { squad, owned, power, touchPlayers, giveNumber, contractFor, ensureSquad, nationality, pairPos, mine, mySquad, myLeague as leagueOf } from './world.js'
 import { scheduleLeague, touch, table, openEuro, openCup, drawRound, nextRound, cupDate, closeRound, advanceEuro, openPlayoff, advancePlayoff, qualify, euroFirstSeason, addFixture, compFixtures, slotDate, euroTable, compName, clubFixtures } from './competitions.js'
-import { setBudgets, merit, cupPrize, book, surplus } from './economy.js'
+import { setBudgets, merit, cupPrize, book, euroPrize, surplus, drift } from './economy.js'
 import { objectives, dropOut, summerOffers } from './board.js'
 import { staffLevel } from './people.js'
 import { mail } from './inbox.js'
@@ -22,6 +23,17 @@ function local(utc) {
   const h = +utc.slice(11, 13) + (summer ? 1 : 0)
   return [h > 23 ? addDays(day, 1) : day, String(h % 24).padStart(2, '0') + utc.slice(13, 16)]
 }
+export const realFixtures = (pack) =>
+  pack.fixtures.map(([id, r, h, a, at]) => {
+    const [d, t] = local(at)
+    return { id: 'eng-1:2026:' + r + ':' + id, c: 'eng-1', r, h: 'club:pl:' + h, a: 'club:pl:' + a, d, t, s: null }
+  })
+// The first season follows the real calendars of all five big leagues.
+export const openingFixtures = (key, pack) => {
+  if (key === 'eng-1') return realFixtures(pack)
+  const id = (abbr) => 'club:' + key.slice(0, 3) + ':' + abbr.toLowerCase()
+  return FIXTURES[key]?.map(([r, h, a, d, t], i) => ({ id: key + ':2026:' + r + ':' + (i + 1), c: key, r, h: id(h), a: id(a), d, t, s: null })) || null
+}
 export function openSeason(w, pack = null) {
   w.comps = Object.fromEntries(Object.entries(w.comps).filter(([, c]) => (c.type === 'nations' || c.type === 'world') && !c.done))
   w.fixtures = w.fixtures.filter((f) => w.comps[f.c])
@@ -29,13 +41,7 @@ export function openSeason(w, pack = null) {
   for (const [key, L] of Object.entries(LEAGUES)) {
     const teams = Object.values(w.clubs).filter((c) => c.league === key).map((c) => c.id)
     if (teams.length !== L.size) throw Error(L.name + ' has ' + teams.length + ' clubs')
-    const real = pack && key === 'eng-1'
-    const list = real
-      ? pack.fixtures.map(([id, r, h, a, at, score]) => {
-          const [d, t] = local(at)
-          return { id: 'eng-1:2026:' + r + ':' + id, c: key, r, h: 'club:pl:' + h, a: 'club:pl:' + a, d, t, s: null, ...(w.start === 'now' && score ? { real: score } : {}) }
-        })
-      : scheduleLeague(w, key, teams, w.season)
+    const list = (pack && openingFixtures(key, pack)) || scheduleLeague(w, key, teams, w.season)
     const last = list.reduce((m, f) => (f.d > m ? f.d : m), '')
     w.comps[key] = { id: key, type: 'league', name: L.name, season: w.season, teams, deduct: {}, last, done: false }
     w.fixtures.push(...list)
@@ -48,19 +54,20 @@ export function openSeason(w, pack = null) {
     openEuro(w, k, fields[k])
   }
   const euro = Object.values(fields).flat().filter((id) => w.clubs[id].league === 'eng-1')
-  if (!pack) for (const k of ['shield', 'usc']) if (w[k]) openCup(w, k, { alive: w[k] })
+  if (!pack) for (const k of ['shield', 'sesp', 'sita', 'sger', 'sfra', 'usc']) if (w[k]) openCup(w, k, { alive: w[k] })
   openCup(w, 'lcup', { euro })
   openCup(w, 'fac', { non: Object.values(w.clubs).filter((c) => c.group === 'non').sort(by((c) => -c.strength)).slice(0, 32).map((c) => c.id) })
+  for (const k of ['rey', 'coppa', 'pokal', 'coupe']) openCup(w, k)
   setBudgets(w)
   if (w.me.club) begin(w)
 }
 // Sets objectives and pre-season for the user's club.
-export function begin(w) {
+export function begin(w, late = false) {
   const c = mine(w)
-  w.me.goals = objectives(w, c.id)
+  w.me.goals = objectives(w, c.id, late)
   delete w.me.warned
   if (w.date.slice(5) < '07-15') friendlies(w)
-  mail(w, { k: 'board', from: 'The board', title: 'Objectives for ' + seasonText(w.season), text: 'Main objective: ' + w.me.goals[0].text + '. Transfer budget £' + (c.tb / 1e6).toFixed(1) + 'm. Wage budget £' + Math.round(c.wb / 1000) + 'k a week.', link: 'board' })
+  mail(w, { k: 'board', from: 'The board', title: 'Objectives for ' + seasonText(w.season), text: 'Main objective: ' + w.me.goals[0].text + '. Transfer budget ' + money(c.tb) + '. Wage budget ' + money(c.wb) + ' a week.', link: 'board' })
 }
 function friendlies(w) {
   const c = mine(w),
@@ -93,7 +100,7 @@ function tellTie(w, key) {
 }
 // Draws are made about three weeks before a round, once the previous one is complete.
 export function draws(w) {
-  for (const key of ['shield', 'usc', 'lcup', 'fac']) {
+  for (const key of Object.keys(CUPS)) {
     const comp = w.comps[key]
     if (!comp || comp.done) continue
     const R = nextRound(comp)
@@ -101,6 +108,7 @@ export function draws(w) {
     if (addDays(cupDate(w.season, R), comp.rounds.length ? -24 : -34) > w.date) continue
     for (const id of comp.alive) ensureSquad(w, id)
     if (R.enter?.includes('non')) comp.non.forEach((id) => ensureSquad(w, id))
+    for (const c of Object.values(w.clubs)) if (!c.league && R.enter?.includes(c.group)) ensureSquad(w, c.id)
     tell(w, drawRound(w, key))
     tellTie(w, key)
   }
@@ -115,14 +123,14 @@ function honour(w, id, title) {
   if (c) c.won = [...(c.won || []), [w.season, title]].slice(-60)
   if (id === w.me.club) {
     w.me.honours.push({ y: w.season, title, club: id, name: c.name })
-    w.me.rep = clamp(w.me.rep + (/Premier|Champions/.test(title) ? 4 : 2), 5, 97)
+    w.me.rep = clamp(w.me.rep + (/Premier|Champions|La Liga|Serie A|Bundesliga|Ligue 1/.test(title) ? 4 : 2), 5, 97)
     w.me.board = clamp(w.me.board + 14, 0, 100)
-    mail(w, { k: 'cup', from: 'The board', title: 'Champions! You have won the ' + title, text: 'The whole club is celebrating. This goes on your record as a manager.', urgent: true, link: 'board' })
-  } else if (w.me.club || w.me.nation) mail(w, { k: 'news', from: 'Football news', title: c.name + ' win the ' + title, text: 'The ' + seasonText(w.season) + ' ' + title + ' has been decided.', club: id })
+    mail(w, { k: 'cup', from: 'The board', title: 'Champions! You have won ' + withThe(title), text: 'The whole club is celebrating. This goes on your record as a manager.', urgent: true, link: 'board' })
+  } else if (w.me.club || w.me.nation) mail(w, { k: 'news', from: 'Football news', title: c.name + ' win ' + withThe(title), text: 'The ' + seasonText(w.season) + ' ' + title + ' has been decided.', club: id })
 }
 // End-of-day competition progress
 export function progress(w) {
-  for (const key of ['shield', 'usc', 'lcup', 'fac']) {
+  for (const key of Object.keys(CUPS)) {
     const comp = w.comps[key]
     if (!comp || comp.done || !comp.rounds.length || comp.rounds.at(-1).closed) continue
     const win = closeRound(w, comp)
@@ -138,12 +146,12 @@ export function progress(w) {
     const moved = advanceEuro(w, key)
     if (!moved) continue
     if (stage === 'league') {
-      comp.final.forEach((id, i) => book(w, id, 'prize', E.entry * 0.2 + ((36 - i) * E.entry) / 160 + (i < 8 ? E.ko[1] + E.ko[0] : i < 24 ? E.ko[0] : 0)))
+      comp.final.forEach((id, i) => euroPrize(w, id, E.entry * 0.2 + ((36 - i) * E.entry) / 160 + (i < 8 ? E.ko[1] + E.ko[0] : i < 24 ? E.ko[0] : 0)))
       const i = comp.final.indexOf(w.me.club)
       if (i >= 0) mail(w, { k: 'cup', from: E.name, title: 'You finished ' + ordinal(i + 1) + ' in the league phase', text: i < 8 ? 'You go straight to the round of 16.' : i < 24 ? 'You will play in the knockout play-offs.' : 'Your European campaign is over.', link: 'competitions' })
     } else {
       const step = ['po', 'r16', 'qf', 'sf', 'final'].indexOf(stage) + 1
-      for (const t of comp.rounds.at(stage === 'final' ? -1 : -2).ties) if (t.w) book(w, t.w, 'prize', E.ko[step] || 0)
+      for (const t of comp.rounds.at(stage === 'final' ? -1 : -2).ties) if (t.w) euroPrize(w, t.w, E.ko[step] || 0)
     }
     if (comp.done) honour(w, comp.winner, comp.name)
     else {
@@ -225,7 +233,7 @@ export function closeSeason(w) {
   for (const key of Object.keys(LEAGUES)) tables[key] = table(w, key)
   const euroNext = qualify(w)
   const champs = Object.fromEntries(Object.values(w.comps).filter((c) => c.winner).map((c) => [c.id, c.winner]))
-  const myLeague = mine(w)?.league || 'eng-1'
+  const myLeague = leagueOf(w)
   for (const key in tables) tables[key].forEach((r, i) => (pos[r.id] = i + 1))
   const line = (x) => x && { name: x.p.name, club: x.p.club, v: Math.round(x.v * 100) / 100, id: x.p.id }
   const entry = {
@@ -265,7 +273,7 @@ export function closeSeason(w) {
       rise = !mine(w).league || LEAGUES[to].tier < LEAGUES[mine(w).league].tier
     w.me.board = clamp(w.me.board + (rise ? 20 : -24), 0, 100)
     w.me.rep = clamp(w.me.rep + (rise ? 5 : -5), 5, 97)
-    mail(w, { k: 'board', from: 'The board', title: (rise ? 'Promoted to the ' : 'Relegated to the ') + LEAGUES[to].name, text: rise ? 'A new challenge starts next season.' : 'The board expects an immediate response.', urgent: true })
+    mail(w, { k: 'board', from: 'The board', title: (rise ? 'Promoted to ' : 'Relegated to ') + withThe(LEAGUES[to].name), text: rise ? 'A new challenge starts next season.' : 'The board expects an immediate response.', urgent: true })
   }
   for (const [id, to] of Object.entries(move)) w.clubs[id].league = to
   if (out) {
@@ -276,17 +284,27 @@ export function closeSeason(w) {
   for (const c of Object.values(w.clubs)) {
     if (!squad(w, c.id).length) continue
     const L = LEAGUES[c.league],
-      goal = clamp(power(w, c.id) * 0.92 + clamp((c.capacity - 12000) / 9000, -1.4, 5) * 1.5 + (L?.tier === 1 && c.nation === 'ENG' ? 5 : 0) + (pos[c.id] ? (12 - pos[c.id]) * 0.18 : 0), 18, 96)
+      goal = clamp(power(w, c.id) * 0.92 + clamp((c.capacity - 12000) / 9000, -1.4, 5) * 1.5 + (BIG[c.league] || 0) + (pos[c.id] ? (12 - pos[c.id]) * 0.18 : 0), 18, 96)
+    const before = c.rep
     c.rep = Math.round(c.rep + (goal - c.rep) * 0.3)
+    drift(c, before)
     // Level drifts with results but stays anchored to the size of the club.
     c.strength = Math.round((c.strength * 0.62 + power(w, c.id) * 0.3 + clamp(c.rep * 0.98, 30, 88) * 0.08) * 10) / 10
   }
   retire(w, rng)
-  w.shield = (() => {
-    const champ = champs['eng-1'],
-      cup = champs.fac
-    return champ && cup ? [champ, cup === champ ? tables['eng-1'][1].id : cup] : null
-  })()
+  // Champions meet cup winners. In Spain and Italy the runners-up of both take part as well.
+  for (const key of TOP) {
+    const nation = LEAGUES[key].nation,
+      cup = NATIONAL_CUP[nation],
+      t = tables[key].map((r) => r.id),
+      first = [champs[key], champs[cup]]
+    if (['ESP', 'ITA'].includes(nation)) {
+      const last = w.comps[cup]?.rounds?.at(-1)?.ties[0]
+      first.push(t[1], last && (last.w === last.h ? last.a : last.h))
+    }
+    const field = [...new Set([...first, ...t])].filter((id) => id && w.clubs[id]).slice(0, ['ESP', 'ITA'].includes(nation) ? 4 : 2)
+    w[SUPER_CUP[nation]] = champs[key] && champs[cup] ? field : null
+  }
   w.usc = champs.ucl && champs.uel ? [champs.ucl, champs.uel] : null
   w.nextEuro = euroNext
   if (w.me.club) {

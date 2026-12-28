@@ -1,4 +1,5 @@
 import React, { useState } from 'react'
+import { LEAGUES, TOP, NATIONAL_CUP } from '../data/leagues'
 import { Flag, Briefcase, BookOpen, Trophy, Award, Download, DoorOpen, Info, Medal, Save, SlidersHorizontal, ArrowRight, Users } from 'lucide-react'
 import { useGame } from './game-context'
 import { Panel, List, Crest, Tabs, Choice, Face, Fact, Meter, Fit, age, Rated, Link } from './parts'
@@ -17,7 +18,7 @@ import { leaveClub, apply, acceptJob, chance, mood } from '../core/board'
 import { nextFixture } from '../core/advance'
 import { ability, POSITIONS, places } from '../core/players'
 import { CONF } from '../data/nations'
-import { dayText, longDay, seasonText, ordinal, plural } from '../core/util'
+import { dayText, longDay, seasonText, ordinal, plural, withThe } from '../core/util'
 
 export function NationPage() {
   const { w, go, arg } = useGame(),
@@ -359,12 +360,12 @@ export function SeasonReview({ year }) {
     <div className="review">
       {s.me && (
         <p className="lead">
-          {w.clubs[s.me.club].name} finished <b>{ordinal(s.me.pos)}</b> in the {s.names[s.league] || compName(w, s.league)}. You won {s.me.w}, drew {s.me.d} and lost {s.me.l} of {plural(s.me.p, 'match', 'matches')}.
+          {w.clubs[s.me.club].name} finished <b>{ordinal(s.me.pos)}</b> in {withThe(s.names[s.league] || compName(w, s.league))}. You won {s.me.w}, drew {s.me.d} and lost {s.me.l} of {plural(s.me.p, 'match', 'matches')}.
         </p>
       )}
       <div className="factrow">
         {Object.entries(s.champs)
-          .filter(([k]) => ['eng-1', 'fac', 'lcup', 'ucl', 'uel', 'uecl', s.league].includes(k))
+          .filter(([k]) => [...TOP, s.league, NATIONAL_CUP[LEAGUES[s.league]?.nation], ...(LEAGUES[s.league]?.nation === 'ENG' ? ['lcup'] : []), 'ucl', 'uel', 'uecl'].includes(k))
           .map(([k, id]) => (
             <Fact key={k} label={s.names[k]}>
               {w.clubs[id]?.name}
@@ -392,7 +393,7 @@ function PictureCredits() {
   return (
     <div className="formstack credits">
       <p>Player photos are cropped versions of files on Wikimedia Commons. The photographer and licence are at the bottom of each player’s profile.</p>
-      <p>Club badges are small versions of files on Wikimedia Commons. Most are in the public domain. These need a credit:</p>
+      <p>Club badges are small versions of files on Wikimedia Commons. They belong to the clubs. These need a credit:</p>
       <ul>
         {CREDITS.map(([club, by, licence, terms, page]) => (
           <li key={club}>
@@ -493,7 +494,7 @@ export function SettingsPage() {
         <Panel title="Data" icon={Info}>
           <div className="pad formstack">
             <p>
-              Squad data as of {dayText(w.data.snapshot, true)}. {w.start === 'now' ? 'This career keeps the 110 real Premier League results from rounds 1–11.' : 'This career started with a clean 2026/27 season.'}
+              Squad data as of {dayText(w.data.snapshot, true)}. {w.start === 'now' ? 'This career keeps the 110 real Premier League results from rounds 1–11.' : w.from ? 'This career started before matchday ' + w.from.r + ' of the ' + LEAGUES[w.from.c].name + '. Every match before it was simulated.' : 'This career started with a clean 2026/27 season.'}
             </p>
             <p className="muted">{w.data.note} Other squads, managers, birth dates and caps come from Wikipedia ({dayText(SNAPSHOT, true)}, CC BY-SA 4.0). Academy players, backroom staff and club finances are fictional.</p>
             <button className="link" onClick={() => show('Picture credits', <PictureCredits />)}>

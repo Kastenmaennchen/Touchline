@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react'
-import { ChevronDown, ChevronUp, Star, HeartPulse, Ban, Plane, ArrowRightLeft } from 'lucide-react'
+import { ChevronDown, ChevronUp, Star, HeartPulse, Ban, Plane, ArrowRightLeft, Trophy } from 'lucide-react'
 import { resource, Photo } from '../../src'
 import { ability, stars, rate, fit, places, plays, basePos, keyAttributes, A, ATTR, ATTR_SHORT, GROUPS } from '../core/players.js'
 import { banned, bans } from '../core/tactics.js'
@@ -167,6 +167,7 @@ export function PhotoCredit({ id }) {
     </small>
   )
 }
+export const CompBadge = () => <Trophy />
 export function Panel({ title, icon: Icon, side, children, cls = '' }) {
   return (
     <section className={'panel box ' + cls}>

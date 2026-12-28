@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react'
 import { Mail, Landmark, ArrowLeftRight, HeartPulse, Dumbbell, User, FileSignature, Ban, Newspaper, Trophy, Binoculars, GraduationCap, Briefcase, CheckCheck, ArrowRight } from 'lucide-react'
 import { useGame } from './game-context'
 import { Crest, Face, Tabs, level, age } from './parts'
-import { dayText, longDay, money } from '../core/util'
+import { dayText, longDay, money, millions, fromEuros, withThe } from '../core/util'
 import { respondOffer, asking } from '../core/market'
 import { acceptJob, chance } from '../core/board'
 import { canChat, chat, PLAYING, squadRole } from '../core/people'
@@ -133,7 +133,7 @@ function Decision({ m }) {
   const { w, act, go } = useGame(),
     a = m.act,
     p = w.players[a.p]
-  const [fee, setFee] = useState(() => (a.k === 'offer' && p ? Math.round(Math.max(a.amount * 1.12, valueOf(p, w.date)) / 1e5) / 10 : 0))
+  const [fee, setFee] = useState(() => (a.k === 'offer' && p ? millions(Math.max(a.amount * 1.12, valueOf(p, w.date))) : 0))
   if (a.done) return <p className="decided">{outcome[a.done] || 'Decision made.'}</p>
   if (a.k === 'offer') {
     if (!p || p.club !== w.me.club) return <p className="decided">This offer is no longer active.</p>
@@ -164,10 +164,10 @@ function Decision({ m }) {
         </div>
         {a.type !== 'loan' && (
           <label className="counter">
-            Ask {c.name} for £
+            Ask {c.name} for €
             <input type="number" min="0.1" step="0.1" value={fee} onChange={(e) => setFee(e.target.value)} aria-label="Asking price in millions" />
             million
-            <button className="control" disabled={!(fee > 0)} onClick={() => act(() => respondOffer(w, m, 'ask', Math.round(fee * 1e6)))}>
+            <button className="control" disabled={!(fee > 0)} onClick={() => act(() => respondOffer(w, m, 'ask', fromEuros(fee * 1e6, asking(w, p))))}>
               Send
             </button>
             <small>They may walk away. A fair price is about {money(asking(w, p))}.</small>
@@ -219,7 +219,7 @@ function Decision({ m }) {
     return (
       <div className="decision">
         <p>
-          {c.name} play in the {c.league ? compName(w, c.league) : 'lower leagues'}. Transfer budget {money(c.tb)}. Your chance of being offered this job was {chance(w, c)}%.
+          {c.name} play in {c.league ? withThe(compName(w, c.league)) : 'the lower leagues'}. Transfer budget {money(c.tb)}. Your chance of being offered this job was {chance(w, c)}%.
         </p>
         <div className="dialogactions left">
           <button
