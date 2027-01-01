@@ -1,5 +1,5 @@
 import React, { useMemo, useRef, useState } from 'react'
-import { ArrowRight, Play, Plus, Upload, Download, Trash2, History, Info, Shield, Globe, ChevronLeft, FolderClock } from 'lucide-react'
+import { ArrowRight, Play, Plus, Upload, Download, Trash2, History, Info, Shield, Globe, ChevronLeft, FolderClock, HardDrive } from 'lucide-react'
 import pack from '../data/england.json'
 import { resource } from '../../src'
 import Dialog from './Dialog'
@@ -7,7 +7,8 @@ import { careerSteps, matchdays } from '../core/advance'
 import { premier, championship, leagueOne, leagueTwo, spain, germany, italy, france } from '../data/clubs'
 import { NATIONS } from '../data/nations'
 import { STADIUMS } from '../data/stadiums'
-import { save, load, remove, toFile, fromFile, isTemporary } from '../store/saves'
+import { save, load, remove, toFile, fromFile, textOf, isTemporary } from '../store/saves'
+import { readBackup, backupState } from '../store/backup'
 import { dayText, longDay, seasonText, daysBetween } from '../core/util'
 import { Crest, Choice, Tabs, Fact, CompBadge } from './parts'
 import { LEAGUES, TOP } from '../data/leagues'
@@ -41,26 +42,48 @@ function outlook(list, c) {
   return at < 0.2 ? (top ? 'Promotion favourites' : 'Title contenders') : at < 0.4 ? (top ? 'Play-off places' : 'European places') : at < 0.75 ? 'Mid-table' : 'Fighting relegation'
 }
 
-export default function Menu({ rows, error, fail, open, refresh, playDemo, start }) {
+const clock = (at) => new Date(at).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' })
+const crestFrom = (x) => ({ id: x.club, crest: x.crest, abbr: x.abbr, colors: x.colors })
+
+export default function Menu({ rows, kept, unkept, error, fail, open, refresh, playDemo, start }) {
   // The last club's ground if there is a picture, otherwise a different one every day
   const grounds = Object.values(STADIUMS),
     ground = STADIUMS[rows?.[0]?.club] || grounds[Math.floor(Date.now() / 864e5) % grounds.length]
   const [setup, showSetup] = useState(false),
     [sure, confirm] = useState(null),
+    [files, showFiles] = useState(false),
+    [fetching, setFetching] = useState(false),
     file = useRef()
-  const last = rows?.[0]
+  const last = rows?.[0],
+    // Careers with backup files that this browser does not have, for example because its storage was emptied
+    lost = rows && kept ? kept.filter((k) => !k.deleted && !rows.some((r) => r.id === k.id)) : []
   async function bring(e) {
     const f = e.target.files[0]
     e.target.value = ''
     if (!f) return
     fail('')
     try {
-      const w = fromFile(await f.text())
-      if (rows.some((r) => r.id === w.id)) w.id += '-' + Date.now().toString(36)
-      await save(w)
-      start(w)
+      await enter(await textOf(f))
     } catch (x) {
       fail(x.message)
+    }
+  }
+  // A career that is already in this browser stays as it is. The file then becomes a second one.
+  async function enter(text) {
+    const w = fromFile(text)
+    if (rows.some((r) => r.id === w.id)) w.id += '-' + Date.now().toString(36)
+    await save(w)
+    start(w)
+  }
+  async function bringBack(id, file) {
+    fail('')
+    setFetching(true)
+    try {
+      await enter(await readBackup(id, file))
+    } catch (x) {
+      fail('The backup could not be opened: ' + x.message)
+      showFiles(false)
+      setFetching(false)
     }
   }
   async function out(id) {
@@ -89,7 +112,7 @@ export default function Menu({ rows, error, fail, open, refresh, playDemo, start
         <div className="entrycards">
           {last && (
             <button className="panel entrycard main" onClick={() => open(last.id)}>
-              <Crest club={{ id: last.club, crest: last.crest, abbr: last.abbr, colors: last.colors }} />
+              <Crest club={crestFrom(last)} />
               <span>
                 <small>Continue</small>
                 <b>{last.clubName}</b>
@@ -127,24 +150,30 @@ export default function Menu({ rows, error, fail, open, refresh, playDemo, start
               <History />
               Saved careers
             </h2>
+            {!!kept?.length && (
+              <button className="link" onClick={() => showFiles(true)}>
+                <HardDrive />
+                Backups
+              </button>
+            )}
             <button className="link" onClick={() => file.current.click()}>
               <Upload />
               Import a file
             </button>
-            <input ref={file} type="file" accept="application/json,.json" hidden onChange={bring} />
+            <input ref={file} type="file" accept="application/json,.json,application/gzip,.gz" hidden onChange={bring} />
           </div>
           {!rows ? (
             <p className="empty">Loading saved careers…</p>
-          ) : !rows.length ? (
+          ) : !rows.length && lost.length ? null : !rows.length ? (
             <p className="empty">No careers yet. Start a new one, or import a file you exported earlier.</p>
           ) : (
             rows.map((r) => (
               <div className="saverow" key={r.id}>
-                <Crest club={{ id: r.club, crest: r.crest, abbr: r.abbr, colors: r.colors }} />
+                <Crest club={crestFrom(r)} />
                 <button className="savename" onClick={() => open(r.id)}>
                   <b>{r.name}</b>
                   <small>
-                    {r.clubName} · {longDay(r.date)} · Saved {new Date(r.at).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' })}
+                    {r.clubName} · {longDay(r.date)} · Saved {clock(r.at)}
                   </small>
                 </button>
                 {r.points.map((p) => (
@@ -161,6 +190,30 @@ export default function Menu({ rows, error, fail, open, refresh, playDemo, start
                 </button>
               </div>
             ))
+          )}
+          {lost.map((k) => {
+            const { at, file, info } = k.files[0]
+            return (
+              <div className="saverow" key={k.id}>
+                <Crest club={crestFrom(info)} />
+                <div className="savename">
+                  <b>{info.name}</b>
+                  <small>
+                    {info.clubName} · {longDay(info.date)} · Not in this browser, but there is a backup from {clock(at)}
+                  </small>
+                </div>
+                <button className="control" disabled={fetching} onClick={() => bringBack(k.id, file)}>
+                  <History />
+                  Bring back
+                </button>
+              </div>
+            )
+          })}
+          {unkept && (
+            <p className="warnbox">
+              <Info />
+              The backup files are not up to date: {unkept}. Careers are still saved in this browser.
+            </p>
           )}
           {isTemporary() && (
             <p className="warnbox">
@@ -189,7 +242,7 @@ export default function Menu({ rows, error, fail, open, refresh, playDemo, start
         <Dialog title="Delete this career?" close={() => confirm(null)}>
           <div className="clubdetail">
             <p>
-              {sure.name} at {sure.clubName}, {dayText(sure.date, true)}. The career and its checkpoints will be removed from this browser. This cannot be undone.
+              {sure.name} at {sure.clubName}, {dayText(sure.date, true)}. The career and its checkpoints will be removed from this browser. {kept?.some((k) => k.id === sure.id) ? 'Its backup files stay on this computer.' : 'This cannot be undone.'}
             </p>
             <div className="dialogactions">
               <button className="control" onClick={() => confirm(null)}>
@@ -206,6 +259,40 @@ export default function Menu({ rows, error, fail, open, refresh, playDemo, start
                 Delete career
               </button>
             </div>
+          </div>
+        </Dialog>
+      )}
+      {files && (
+        <Dialog title="Backups on this computer" close={() => showFiles(false)}>
+          <div className="clubdetail backups">
+            <p>
+              Your careers are also saved as files in <b>{backupState().folder}</b>. Each career keeps one file for every day you play, up to {kept[0].keep}. Opening a file never changes a career you already have here.
+            </p>
+            {kept.map((k) => {
+              const here = rows.some((r) => r.id === k.id)
+              return (
+                <section key={k.id}>
+                  <h3>
+                    {k.files[0].info.name}
+                    <small>{k.deleted ? 'Deleted in the game' : here ? 'In this browser' : 'Not in this browser'}</small>
+                  </h3>
+                  {k.files.map((f) => (
+                    <div className="saverow" key={f.file}>
+                      <Crest club={crestFrom(f.info)} />
+                      <div className="savename">
+                        <b>{longDay(f.info.date)}</b>
+                        <small>
+                          {f.info.clubName} · Saved {clock(f.at)}
+                        </small>
+                      </div>
+                      <button className="control" disabled={fetching} onClick={() => bringBack(k.id, f.file)}>
+                        {here ? 'Open as a copy' : 'Bring back'}
+                      </button>
+                    </div>
+                  ))}
+                </section>
+              )
+            })}
           </div>
         </Dialog>
       )}

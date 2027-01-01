@@ -28,6 +28,8 @@ npm ci
 npm run dev
 ```
 
+Played this way, careers are also saved as files in `Career-Backups/`, see the [career guide](docs/CAREER.md#backup-files).
+
 `npm test` runs all tests. `npm run offline` rebuilds `Touchline-Career.html`. The [career guide](docs/CAREER.md) describes everything the game does and its known gaps.
 
 ## Rights and credits

@@ -779,6 +779,16 @@
 
 /* Small phones */
 @media (max-width: 374px) {
+  /* The main menu: room for the heading beside two links */
+  .saves .paneltop h2 {
+    font-size: 14px;
+  }
+  .saves .link svg {
+    display: none;
+  }
+  .saves .link + .link {
+    margin-left: 14px;
+  }
   .clubhead h1 {
     font-size: 16px;
   }

@@ -1,3 +1,4 @@
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
-export default defineConfig({ base: './', plugins: [react()] })
+import backups from './backups.mjs'
+export default defineConfig({ base: './', plugins: [react(), backups()] })

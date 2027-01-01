@@ -10,6 +10,7 @@ import { unread } from '../core/inbox'
 import { longDay, dayText, daysBetween } from '../core/util'
 import { Live } from '../core/live'
 import { save, saveLive } from '../store/saves'
+import { onBackup } from '../store/backup'
 import { GameContext } from './game-context'
 import { Crest } from './parts'
 import Dialog from './Dialog'
@@ -59,7 +60,8 @@ export default function Game({ world, leave }) {
     [busy, setBusy] = useState(null),
     [match, setMatch] = useState(null),
     [trouble, setTrouble] = useState(''),
-    [saved, setSaved] = useState(null)
+    [saved, setSaved] = useState(null),
+    [files, setFiles] = useState({ at: null, error: '' })
   const timer = useRef(),
     saving = useRef(),
     stop = useRef(false),
@@ -91,6 +93,9 @@ export default function Game({ world, leave }) {
         if (alive.current) setTrouble('Your career could not be saved (' + (e.message || e.name) + '). Export it from Settings to keep your progress.')
       })
   }
+  // Where the game also writes backup files, a failed one is reported. The career itself is still saved in the browser.
+  useEffect(() => onBackup(({ at, error }) => setFiles({ at, error })), [])
+  const warning = trouble || (files.error && 'The backup file was not written: ' + files.error + '. Your career is still saved in this browser.')
   const storeSoon = () => {
     clearTimeout(saving.current)
     saving.current = setTimeout(store, 700)
@@ -258,7 +263,7 @@ export default function Game({ world, leave }) {
             <div className="clubdetail">{d.body}</div>
           </Dialog>
         ))}
-        {trouble && <Trouble text={trouble} />}
+        {warning && <Trouble text={warning} />}
       </GameContext.Provider>
     )
   const me = w.clubs[w.me.club || w.me.nation],
@@ -352,7 +357,7 @@ export default function Game({ world, leave }) {
               </>
             )}
           </div>
-          {trouble && <Trouble text={trouble} />}
+          {warning && <Trouble text={warning} />}
           <div className={'clubcontent sub' + page.replaceAll(' ', '') + (busy ? ' waiting' : '')} key={page} aria-busy={!!busy}>
             {blocked ? <p className="empty">You are not in charge of a club at the moment. Look at the Jobs page for vacancies.</p> : <Page />}
           </div>

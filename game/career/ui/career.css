@@ -830,6 +830,28 @@ em.stage {
 .savename:hover b {
   color: #9bc1ff;
 }
+.saves .link + .link {
+  margin-left: 18px;
+}
+.saverow > .savename:not(button):hover b {
+  color: inherit;
+}
+.backups section {
+  margin-top: 20px;
+}
+.backups h3 {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  margin-bottom: 8px;
+}
+.backups h3 small {
+  font-weight: 450;
+}
+.backups .saverow {
+  padding-inline: 0;
+}
 .saverow .iconbtn {
   width: 40px;
   height: 40px;

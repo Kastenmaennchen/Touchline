@@ -1,5 +1,6 @@
 import { envelope, validate } from '../core/validate.js'
 import { ahead } from '../core/live.js'
+import { backup, catchUp, markDeleted } from './backup.js'
 
 // Saves live in this browser's IndexedDB. Each career keeps its latest state and two older checkpoints.
 const NAME = 'touchline-career'
@@ -77,7 +78,9 @@ async function write(job) {
       await put('saves', { ...old, id: job.id + '#1' })
     }
   }
-  await put('saves', { id: job.id, info: job.info, data, at: Date.now() })
+  const row = { id: job.id, info: job.info, data, at: Date.now() }
+  await put('saves', row)
+  backup(row)
 }
 // Keeps the career exactly as it is now as the newest checkpoint, for example before a large change.
 export async function keepPoint(w) {
@@ -104,11 +107,23 @@ export async function load(id) {
 }
 // The match position is small, so it can be stored often without rewriting the whole career.
 export const saveLive = (w) => (w.live ? put('live', { id: w.id, fixture: w.live.id, input: w.live.input, log: w.live.log, at: w.live.at }) : Promise.resolve())
+// Brings the backup files up to date with this browser and lists them. Gives null where there are none.
+export const syncBackups = async () => catchUp((await all('saves')).filter((x) => !x.id.includes('#')))
 export async function remove(id) {
   for (const x of [id, id + '#1', id + '#2']) await del('saves', x)
   await del('live', id)
+  await markDeleted(id)
 }
 export const toFile = (w) => JSON.stringify(envelope(w))
+// Reads a picked file. Backup files are compressed, exported ones are plain text.
+export async function textOf(file) {
+  const data = await file.arrayBuffer(),
+    [a, b] = new Uint8Array(data)
+  if (a !== 0x1f || b !== 0x8b) return file.text()
+  return expand(data).catch(() => {
+    throw Error('This file could not be read.')
+  })
+}
 export function fromFile(text) {
   let data
   try {

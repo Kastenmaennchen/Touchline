@@ -6,7 +6,7 @@ Career mode is playable over many seasons, for a club, a country or both. A shor
 
 ## Play it
 
-Open [game/Touchline-Career.html](../game/Touchline-Career.html) in a modern browser. It needs no connection or installation. Careers are saved in that browser. Use **Settings → Export to a file** for a backup, or to move a career to another computer. If the browser blocks storage for local files, the menu says so and export is the only way to keep a career.
+Open [game/Touchline-Career.html](../game/Touchline-Career.html) in a modern browser. It needs no connection or installation. Careers are saved in that browser. Use **Settings → Export to a file** for a backup, or to move a career to another computer. Played through `npm run dev`, every career is also kept as a file, see [backup files](#backup-files). If the browser blocks storage for local files, the menu says so and export is the only way to keep a career.
 
 To work on the code, install Node.js 22.12 or newer:
 
@@ -25,6 +25,19 @@ npm run dev
 | `npm run badges` | Fetches the checked club badges from Wikimedia Commons |
 
 The first build needs `npm ci`. `npm run offline` writes the whole game into one file.
+
+### Backup files
+
+A browser can lose its storage, and the careers with it. While the game runs through `npm run dev`, it therefore also writes every career to `Career-Backups/`, next to `game/`.
+
+- Each save updates the file of the day. Every career keeps one file for each day it is played, up to 10. A career takes 1 to 2 MB per file.
+- Going back to an older state starts a new file, so the newer one is not lost.
+- A career that has files but is missing from the browser appears in the main menu with **Bring back**. **Backups** lists all files.
+- Deleting a career in the game keeps its files and marks the folder as deleted. Delete the folder yourself to free the space.
+- **Import a file** also reads these files, on any computer and in the web version.
+- The folder is ignored by Git, because the files contain your name as the manager. They are on the same disk as the game, so they do not replace a real backup.
+
+The web version and `Touchline-Career.html` have no server behind them and save in the browser only. Another place for the files can be set with the environment variable `TOUCHLINE_BACKUPS`.
 
 ## What works
 
@@ -55,7 +68,7 @@ The first build needs `npm ci`. `npm run offline` writes the whole game into one
 | Spain, Italy, Germany, France | La Liga, Serie A, Bundesliga and Ligue 1 with real fixture lists, the Copa del Rey, Coppa Italia, DFB-Pokal and Coupe de France, and four super cups from the second season |
 | Continental | Champions, Europa and Conference League with 36-club league phases, the UEFA Super Cup from the second season, champions' competitions in the other five confederations, Club World Cup |
 | National teams | Call-ups, breaks, friendlies, Nations League, World Cup with qualifying in all six confederations, and continental championships everywhere except Oceania |
-| Saves | Autosave, two older checkpoints, resume in the middle of a match, export and import with checks. A damaged file is refused and never overwrites a career |
+| Saves | Autosave, two older checkpoints, resume in the middle of a match, export and import with checks. A damaged file is refused and never overwrites a career. On your own computer also [backup files](#backup-files) |
 
 ## Known gaps and simplifications
 
@@ -86,9 +99,10 @@ The first build needs `npm ci`. `npm run offline` writes the whole game into one
 
 ## Checks behind this status
 
-| Check | Result on 25 and 26 December 2026 |
+| Check | Result on 25 and 26 December 2026, unless another date is given |
 | --- | --- |
-| `npm test` | 109 of 109 pass |
+| `npm test` | 114 of 114 pass |
+| Backup files, 1 January 2027 | After the browser storage was emptied, the career brought back from its file was identical to the lost one. A folder that refuses writing and a stopped server are both reported, and the missing file is written the next time the menu opens |
 | Assistant's plan against the standard tactics, a league season, 10 times each | Arsenal 2.24 points a match instead of 1.87, Everton 1.70 instead of 1.51, Hull City 1.36 instead of 1.09 |
 | Favourite roles, one Everton match, 600 times | 2.35 points with favourite roles, 2.03 with the default ones |
 | Scout reports, club and country, July to November | One for every match, always the day before |
@@ -121,6 +135,7 @@ Not tested: other browsers than Chromium, a real phone (only simulated screen si
 | `core/` | The whole simulation. Plain functions on one JSON world, no interface code, seeded randomness |
 | `data/` | England pack, all other squads (`world.js`), clubs, leagues and formats, countries, name lists |
 | `store/saves.js` | IndexedDB, checkpoints, import and export |
+| `store/backup.js` | Sends careers to the local server as backup files. Does nothing in a built game. The server side is `game/backups.mjs`, a Vite plugin |
 | `ui/` | Screens. They reuse the demo's tactics board, player cards, pitch and styles. `phone.css` holds the phone layout and is loaded last |
 | `test/` | Tests, run with `npm test` |
 

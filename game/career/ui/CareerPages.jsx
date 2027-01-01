@@ -11,6 +11,7 @@ import { download } from './Menu'
 import { compName, clubFixtures, position } from '../core/competitions'
 import { canUpgrade, useRealSquads } from '../core/upgrade'
 import { keepPoint } from '../store/saves'
+import { backupState } from '../store/backup'
 import { SNAPSHOT } from '../data/squads'
 import { CREDITS } from '../data/badges'
 import { pool, person, select, natVacancies, applyNation, leaveNation, groupTable } from '../core/nations'
@@ -448,7 +449,8 @@ export function RealSquads() {
 }
 export function SettingsPage() {
   const { w, act, prefs, store, saved, leave, setTrouble, notify, show } = useGame()
-  const set = (k) => (v) => act(() => void (prefs[k] = v))
+  const set = (k) => (v) => act(() => void (prefs[k] = v)),
+    files = backupState()
   return (
     <div className="twocol">
       <Panel title="Match and calendar" icon={SlidersHorizontal}>
@@ -472,8 +474,9 @@ export function SettingsPage() {
               <Fact label="Manager">{w.me.name}</Fact>
               <Fact label="Date">{longDay(w.date)}</Fact>
               <Fact label="Last saved">{saved ? new Date(saved).toLocaleTimeString([], { timeStyle: 'short' }) : 'When this career was opened'}</Fact>
+              {files.folder && <Fact label="Last backup file">{files.at ? new Date(files.at).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' }) : 'With the next save'}</Fact>}
             </div>
-            <p className="muted">Your career is saved automatically in this browser. Two older checkpoints are kept and can be opened from the main menu.</p>
+            <p className="muted">Your career is saved automatically in this browser. Two older checkpoints are kept and can be opened from the main menu.{files.folder && ' It is also saved as a file in ' + files.folder + ' on this computer. Open the files under Backups in the main menu.'}</p>
             <div className="chips">
               <button className="control" onClick={() => store().then(() => notify('Career saved'))}>
                 <Save />
