@@ -22,30 +22,30 @@ export function SquadPage() {
   const list = all.filter((p) => p.name.toLowerCase().includes(query.toLowerCase()) && (tab !== 'Unavailable' || status(w, p)))
   const place = (p) => (w.tactic.xi.includes(p.id) ? 0 : w.tactic.bench.includes(p.id) ? 1 : 2)
   const base = [
-    ['num', '#', '36px', (p) => <small>{p.num || '–'}</small>, (p) => p.num, '', '20px'],
+    ['num', '#', '36px', (p) => <small>{p.num || '–'}</small>, (p) => p.num, 'opt'],
     ['name', 'Player', 'minmax(170px,2fr)', (p) => (<><Face p={p} /><span className="who">{p.name}<small>{places(p).join(' / ')} · {age(w, p)}</small></span></>), (p) => p.name.split(' ').at(-1), 'person'],
     ['pos', 'Pos', '50px', (p) => p.pos, posOrder, 'opt'],
-    ['abi', 'Ability', '118px', (p) => <Rated w={w} v={ability(p)} />, (p) => ability(p), '', '50px'],
+    ['abi', 'Ability', '118px', (p) => <Rated w={w} v={ability(p)} />, (p) => ability(p), '', '38px'],
   ]
   const sets = {
     Attributes: attributeCols(group),
     Fitness: [
-      ['fit', 'Condition', '110px', (p) => <Fit p={p} />, (p) => p.fit, '', '84px'],
-      ['mor', 'Morale', '84px', (p) => <Mood v={p.mor} />, (p) => p.mor],
-      ['sel', 'Selection', '104px', (p) => (status(w, p) ? <Status w={w} p={p} /> : <span className={place(p) === 0 ? 'goodtext' : 'muted'}>{['Starting XI', 'Bench', 'Reserve'][place(p)]}</span>), (p) => place(p)],
+      ['fit', 'Condition', '110px', (p) => <Fit p={p} />, (p) => p.fit, '', '50px'],
+      ['mor', 'Morale', '84px', (p) => <Mood v={p.mor} />, (p) => p.mor, '', '38px'],
+      ['sel', 'Selection', '104px', (p) => (status(w, p) ? <Status w={w} p={p} /> : <span className={place(p) === 0 ? 'goodtext' : 'muted'}>{['Starting XI', 'Bench', 'Reserve'][place(p)]}</span>), (p) => place(p), '', '52px'],
     ],
     Statistics: [
-      ['ap', 'Apps', '54px', (p) => p.st.ap || '–', (p) => p.st.ap, 'num'],
-      ['g', 'Goals', '54px', (p) => p.st.g || '–', (p) => p.st.g, 'num'],
-      ['as', 'Assists', '58px', (p) => p.st.as || '–', (p) => p.st.as, 'num'],
+      ['ap', 'Apps', '54px', (p) => p.st.ap || '–', (p) => p.st.ap, 'num', '32px'],
+      ['g', 'Goals', '54px', (p) => p.st.g || '–', (p) => p.st.g, 'num', '36px'],
+      ['as', 'Assists', '58px', (p) => p.st.as || '–', (p) => p.st.as, 'num', '40px'],
       ['cards', 'Cards', '54px', (p) => p.st.y + p.st.r || '–', (p) => p.st.y + p.st.r * 3, 'num opt'],
-      ['rt', 'Rating', '60px', (p) => average(p.st), (p) => (p.st.rn ? p.st.rt / p.st.rn : 0), 'num'],
+      ['rt', 'Rating', '60px', (p) => average(p.st), (p) => (p.st.rn ? p.st.rt / p.st.rn : 0), 'num', '40px'],
     ],
     Contracts: [
       ['role', 'Role', '116px', (p) => PLAYING[squadRole(w, p)], (p) => squadRole(w, p), 'opt'],
-      ['wage', 'Wage', '72px', (p) => money(p.con?.w || 0), (p) => p.con?.w, 'num'],
-      ['end', 'Contract', '116px', (p) => <span className={p.con && daysBetween(w.date, p.con.end) < 365 ? 'cautiontext' : ''}>{contractText(w, p)}</span>, (p) => p.con?.end],
-      ['val', 'Value', '72px', (p) => money(valueOf(p, w.date)), (p) => valueOf(p, w.date), 'num'],
+      ['wage', 'Wage', '72px', (p) => money(p.con?.w || 0), (p) => p.con?.w, 'num', '44px'],
+      ['end', 'Contract', '116px', (p) => <span className={p.con && daysBetween(w.date, p.con.end) < 365 ? 'cautiontext' : ''}>{contractText(w, p)}</span>, (p) => p.con?.end, '', '56px'],
+      ['val', 'Value', '72px', (p) => money(valueOf(p, w.date)), (p) => valueOf(p, w.date), 'num', '50px'],
     ],
   }
   return (
@@ -400,12 +400,12 @@ function Career({ p }) {
         rows={rows}
         empty="No seasons recorded yet."
         cols={[
-          ['y', 'Season', '80px', ({ r }) => seasonText(r[0])],
-          ['c', 'Club', '1.6fr', ({ r }) => (<>{w.clubs[r[1]] && <Crest club={w.clubs[r[1]]} />}{w.clubs[r[1]]?.name || '—'}</>)],
-          ['ap', 'Apps', '50px', ({ r }) => r[2], null, 'num'],
-          ['g', 'Goals', '50px', ({ r }) => r[3], null, 'num'],
-          ['as', 'Assists', '56px', ({ r }) => r[4], null, 'num'],
-          ['rt', 'Rating', '56px', ({ r }) => (r[5] ? (+r[5]).toFixed(2) : '—'), null, 'num'],
+          ['y', 'Season', '80px', ({ r }) => seasonText(r[0]), null, '', '54px'],
+          ['c', 'Club', '1.6fr', ({ r }) => (<>{w.clubs[r[1]] && <Crest club={w.clubs[r[1]]} />}{w.clubs[r[1]]?.name || '—'}</>), null, 'plain'],
+          ['ap', 'Apps', '50px', ({ r }) => r[2], null, 'num', '32px'],
+          ['g', 'Goals', '50px', ({ r }) => r[3], null, 'num', '36px'],
+          ['as', 'Assists', '56px', ({ r }) => r[4], null, 'num', '42px'],
+          ['rt', 'Rating', '56px', ({ r }) => (r[5] ? (+r[5]).toFixed(2) : '—'), null, 'num', '40px'],
         ]}
       />
       {(p.int?.ap > 0 || p.caps) && (

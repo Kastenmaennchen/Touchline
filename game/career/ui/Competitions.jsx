@@ -277,7 +277,7 @@ export function Competitions() {
           min={320}
           empty="Winners are recorded here at the end of each season. Earlier winners are not part of the supplied data."
           cols={[
-            ['y', 'Season', '90px', (s) => seasonText(s.y)],
+            ['y', 'Season', '90px', (s) => seasonText(s.y), null, '', '60px'],
             ['w', 'Winner', '2fr', (s) => (<><Crest club={w.clubs[s.champs[key]]} />{w.clubs[s.champs[key]]?.name}</>)],
           ]}
         />
@@ -295,7 +295,7 @@ export function ClubCard({ id }) {
   const [tab, setTab] = useState('Overview'),
     [group, setGroup] = useState('Technical')
   const who = ['name', 'Player', 'minmax(160px,1.6fr)', (p) => (<><Face p={p} /><span className="who">{p.name}<small>{p.pos} · {age(w, p)}</small></span></>), (p) => p.name.split(' ').at(-1), 'person'],
-    rated = ['abi', 'Ability', '118px', (p) => <Rated w={w} v={ability(p)} />, (p) => ability(p), '', '50px']
+    rated = ['abi', 'Ability', '118px', (p) => <Rated w={w} v={ability(p)} />, (p) => ability(p), '', '42px']
   return (
     <div className="pcard">
       <div className="phead">
@@ -364,8 +364,8 @@ export function ClubCard({ id }) {
           cols={[
             who,
             rated,
-            ['ap', 'Apps', '50px', (p) => p.st.ap, (p) => p.st.ap, 'num'],
-            ['g', 'Goals', '50px', (p) => p.st.g, (p) => p.st.g, 'num'],
+            ['ap', 'Apps', '50px', (p) => p.st.ap, (p) => p.st.ap, 'num', '34px'],
+            ['g', 'Goals', '50px', (p) => p.st.g, (p) => p.st.g, 'num', '38px'],
           ]}
         />
       )}

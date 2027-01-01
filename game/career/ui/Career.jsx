@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useState } from 'react'
 import './career.css'
+import './phone.css'
 import Menu from './Menu'
 import Game from './Game'
 import { load, list } from '../store/saves'

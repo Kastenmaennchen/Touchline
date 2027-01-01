@@ -140,12 +140,14 @@ function CallUps() {
               </button>
             ),
             (p) => (picked.includes(p.id) ? 0 : 1),
+            '',
+            '28px',
           ],
           ['name', 'Player', 'minmax(170px,1.6fr)', (p) => (<><Face p={p} /><span className="who">{p.name}<small>{places(p).join(' / ')} · {age(w, p)}</small></span></>), (p) => p.name.split(' ').at(-1), 'person'],
           ['pos', 'Pos', '50px', (p) => p.pos, (p) => POSITIONS.indexOf(p.pos), 'opt'],
           ['club', 'Club', 'minmax(110px,1fr)', (p) => (p.club ? (<><Crest club={w.clubs[p.club]} />{w.clubs[p.club].name}</>) : p.at || 'Generated'), (p) => w.clubs[p.club]?.name || p.at || '', 'opt'],
-          ['abi', 'Ability', '118px', (p) => <Rated w={w} v={ability(p)} />, (p) => ability(p), '', '50px'],
-          ['fit', 'Condition', '110px', (p) => (p.inj ? <span className="cautiontext">Injured</span> : <Fit p={p} />), (p) => p.fit],
+          ['abi', 'Ability', '118px', (p) => <Rated w={w} v={ability(p)} />, (p) => ability(p), '', '42px'],
+          ['fit', 'Condition', '110px', (p) => (p.inj ? <span className="cautiontext">Injured</span> : <Fit p={p} />), (p) => p.fit, '', '54px'],
           ['caps', 'Caps', '50px', (p) => (p.caps?.[0] || 0) + (p.int?.ap || 0) || '–', (p) => (p.caps?.[0] || 0) + (p.int?.ap || 0), 'num opt'],
         ]}
       />
@@ -187,8 +189,8 @@ export function Jobs() {
             empty="No clubs are looking for a manager at the moment. Vacancies usually appear once the season is under way."
             cols={[
               ['c', 'Club', '1.6fr', (j) => (<><Crest club={w.clubs[j.club]} /><span className="who">{w.clubs[j.club].name}<small>{ordinal(position(w, j.club))} · {compName(w, w.clubs[j.club].league)}</small></span></>), null, 'person'],
-              ['d', 'Since', '70px', (j) => dayText(j.d)],
-              ['x', 'Chance', '70px', (j) => (j.open ? 'Offered' : chance(w, w.clubs[j.club]) + '%'), null, 'num'],
+              ['d', 'Since', '70px', (j) => dayText(j.d), null, 'opt'],
+              ['x', 'Chance', '70px', (j) => (j.open ? 'Offered' : chance(w, w.clubs[j.club]) + '%'), null, 'num', '52px'],
               [
                 'a',
                 '',
@@ -198,6 +200,9 @@ export function Jobs() {
                     {j.open ? 'Accept' : j.tried ? 'Declined' : 'Apply'}
                   </button>
                 ),
+                null,
+                '',
+                '82px',
               ],
             ]}
           />
@@ -210,8 +215,8 @@ export function Jobs() {
             empty="No countries are looking for a manager this quarter."
             cols={[
               ['c', 'Country', '1.6fr', (v) => (<><Crest club={w.clubs[v.id]} />{w.clubs[v.id].name}</>)],
-              ['s', 'Strength', '80px', (v) => Math.round(w.nations[v.id].s), null, 'num'],
-              ['x', 'Chance', '70px', (v) => v.chance + '%', null, 'num'],
+              ['s', 'Strength', '80px', (v) => Math.round(w.nations[v.id].s), null, 'num', '52px'],
+              ['x', 'Chance', '70px', (v) => v.chance + '%', null, 'num', '48px'],
               [
                 'a',
                 '',
@@ -221,6 +226,9 @@ export function Jobs() {
                     Apply
                   </button>
                 ),
+                null,
+                '',
+                '82px',
               ],
             ]}
           />
@@ -269,10 +277,10 @@ export function HistoryPage() {
             open={(s) => show('Season review', <SeasonReview year={s.y} />, 'wide')}
             empty="Finished seasons are listed here."
             cols={[
-              ['y', 'Season', '80px', (s) => seasonText(s.y)],
+              ['y', 'Season', '80px', (s) => seasonText(s.y), null, '', '54px'],
               ['c', 'Your club', '1.4fr', (s) => (s.me ? (<><Crest club={w.clubs[s.me.club]} />{w.clubs[s.me.club].name}</>) : '—')],
-              ['p', 'Finish', '64px', (s) => (s.me?.pos ? ordinal(s.me.pos) : '—')],
-              ['r', 'W-D-L', '84px', (s) => (s.me ? s.me.w + '-' + s.me.d + '-' + s.me.l : '—'), null, 'num'],
+              ['p', 'Finish', '64px', (s) => (s.me?.pos ? ordinal(s.me.pos) : '—'), null, '', '38px'],
+              ['r', 'W-D-L', '84px', (s) => (s.me ? s.me.w + '-' + s.me.d + '-' + s.me.l : '—'), null, 'num opt'],
               ['ch', 'Champions', '1.2fr', (s) => (<><Crest club={w.clubs[s.champs[s.league]] || w.clubs[s.table[0][0]]} />{w.clubs[s.table[0][0]].name}</>)],
             ]}
           />
@@ -285,7 +293,7 @@ export function HistoryPage() {
             limit={12}
             empty="No tournaments have finished yet."
             cols={[
-              ['y', 'Year', '64px', (x) => x.y],
+              ['y', 'Year', '64px', (x) => x.y, null, '', '36px'],
               ['n', 'Competition', '1.4fr', (x) => x.name],
               ['w', 'Winner', '1.2fr', (x) => (<><Crest club={w.clubs[x.winner]} />{w.clubs[x.winner]?.name}</>)],
             ]}

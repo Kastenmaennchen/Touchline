@@ -22,4 +22,6 @@ function Root() {
     />
   )
 }
+// iPhones zoom into the page whenever a small field is tapped. This stops that, and zooming with two fingers still works there.
+if (/iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)) document.querySelector('meta[name=viewport]').content += ', maximum-scale=1'
 createRoot(document.querySelector('#root')).render(<Root />)

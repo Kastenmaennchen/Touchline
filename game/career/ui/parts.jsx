@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react'
-import { ChevronDown, ChevronUp, Star, HeartPulse, Ban, Plane, ArrowRightLeft, Trophy } from 'lucide-react'
+import { ChevronDown, ChevronUp, Star, HeartPulse, Ban, Plane, ArrowRightLeft, Trophy, Smile, Meh, Frown } from 'lucide-react'
 import { resource, Photo } from '../../src'
 import { ability, stars, rate, fit, places, plays, basePos, keyAttributes, A, ATTR, ATTR_SHORT, GROUPS } from '../core/players.js'
 import { banned, bans } from '../core/tactics.js'
@@ -236,11 +236,14 @@ export function List({ cols, rows, open, sort: first = null, empty = 'Nothing to
     })
   }, [rows, sort])
   // Narrow screens drop the optional columns and tighten the first ones.
-  const slim = cols.filter((c) => !c[5]?.includes('opt')).map((c) => c[6] || c[2].replace(/minmax\((\d+)px/, (_, n) => 'minmax(' + Math.min(118, n) + 'px'))
-  const style = { '--cols': cols.map((c) => c[2]).join(' '), '--min': min + 'px', '--slim': slim.join(' '), '--slimmin': slim.reduce((a, c) => a + (+c.match(/(\d+)px/)?.[1] || 70) + 9, 26) + 'px' }
+  const narrow = (name) => cols.filter((c) => !c[5]?.includes('opt')).map((c) => c[6] || c[2].replace(/minmax\((\d+)px/, (_, n) => 'minmax(' + Math.min(name, n) + 'px')),
+    width = (list) => list.reduce((a, c) => a + (+c.match(/(\d+)px/)?.[1] || 70) + 7, 19),
+    sideways = width(narrow(84)) > 392,
+    slim = narrow(sideways ? 132 : 84)
+  const style = { '--cols': cols.map((c) => c[2]).join(' '), '--min': min + 'px', '--slim': slim.join(' '), '--slimmin': width(slim) + 'px' }
   const shown = limit ? list.slice(0, more) : list
   return (
-    <div className="listscroll">
+    <div className={'listscroll' + (sideways ? ' sideways' : '')}>
       <div className="grow rowlabels" style={style}>
         {cols.map(([key, names, , , by, cls]) => {
           // A label can be [short, full]
@@ -313,7 +316,16 @@ export function Fit({ p }) {
     </span>
   )
 }
-export const Mood = ({ v }) => <span className={'mood ' + (v >= 58 ? 'good' : v >= 46 ? 'mid' : 'low')}>{word(v)}</span>
+// Lists on a phone show the face instead of the word.
+export function Mood({ v }) {
+  const [tone, Icon] = v >= 58 ? ['good', Smile] : v >= 46 ? ['mid', Meh] : ['low', Frown]
+  return (
+    <span className={'mood ' + tone} title={word(v)}>
+      <Icon aria-hidden="true" />
+      <span>{word(v)}</span>
+    </span>
+  )
+}
 export const average = (s) => (s?.rn ? (s.rt / s.rn).toFixed(2) : '—')
 export const age = (w, p) => ageOn(p.born, w.date)
 

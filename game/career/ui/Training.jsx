@@ -146,10 +146,10 @@ export default function Training() {
           min={620}
           cols={[
             ['name', 'Player', 'minmax(170px,1.6fr)', (p) => (<><Face p={p} /><span className="who">{p.name}<small>{p.pos}</small></span></>), (p) => p.name.split(' ').at(-1), 'person'],
-            ['fit', 'Condition', '110px', (p) => <Fit p={p} />, (p) => p.fit],
+            ['fit', 'Condition', '110px', (p) => <Fit p={p} />, (p) => p.fit, '', '54px'],
             ['sharp', 'Sharpness', '90px', (p) => <Meter v={p.sharp} label={'Sharpness ' + Math.round(p.sharp) + '%'} />, (p) => p.sharp, 'opt'],
             ['room', 'Potential', '92px', (p) => <Stars n={starsFor(w, p.pot)} title="Estimated potential" />, (p) => p.pot - ability(p), 'opt'],
-            ['focus', 'Focus', '150px', (p) => (<span onClick={(e) => e.stopPropagation()} onKeyDown={(e) => e.stopPropagation()}><Choice value={T.focus[p.id] || 'Balanced'} options={Object.keys(FOCUS).filter((k) => k !== 'Goalkeeping' || p.pos === 'GK')} set={(v) => act(() => void (T.focus = { ...T.focus, [p.id]: v }))} /></span>)],
+            ['focus', 'Focus', '150px', (p) => (<span onClick={(e) => e.stopPropagation()} onKeyDown={(e) => e.stopPropagation()}><Choice value={T.focus[p.id] || 'Balanced'} options={Object.keys(FOCUS).filter((k) => k !== 'Goalkeeping' || p.pos === 'GK')} set={(v) => act(() => void (T.focus = { ...T.focus, [p.id]: v }))} /></span>), null, '', '126px'],
           ]}
         />
       </Panel>

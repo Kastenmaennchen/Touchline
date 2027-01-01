@@ -109,9 +109,9 @@ export function Youth() {
           empty="There are no players under 21 at the club."
           cols={[
             ['name', 'Player', 'minmax(170px,1.6fr)', (p) => (<><Face p={p} /><span className="who">{p.name}<small>{p.pos} · {age(w, p)}{p.youth ? ' · Academy' : ''}{p.loan ? ' · On loan' : ''}</small></span></>), (p) => p.name.split(' ').at(-1), 'person'],
-            ['abi', 'Ability', '118px', (p) => <Rated w={w} v={ability(p)} />, (p) => ability(p), '', '50px'],
-            ['pot', 'Potential', '92px', (p) => <Stars n={starsFor(w, p.pot)} title="Estimated potential" />, (p) => p.pot],
-            ['ap', 'Apps', '50px', (p) => p.st.ap || '–', (p) => p.st.ap, 'num'],
+            ['abi', 'Ability', '118px', (p) => <Rated w={w} v={ability(p)} />, (p) => ability(p), '', '42px'],
+            ['pot', 'Potential', '92px', (p) => <Stars n={starsFor(w, p.pot)} title="Estimated potential" />, (p) => p.pot, '', '76px'],
+            ['ap', 'Apps', '50px', (p) => p.st.ap || '–', (p) => p.st.ap, 'num', '32px'],
             ['end', 'Contract', '104px', (p) => contractText(w, p), (p) => p.con?.end, 'opt'],
           ]}
         />

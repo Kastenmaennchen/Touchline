@@ -110,8 +110,9 @@ The first build needs `npm ci`. `npm run offline` writes the whole game into one
 | Six seasons in a row, Man City and Portugal, with compact results | No missing clubs, duplicate people, impossible ages or stalled dates. Every save reopened identically |
 | Every tactical option against the default, 260 matches each | 1.23 to 1.56 points a game. No option dominates |
 | Tactics, squad and player screens at 1440, 390 and 320 px | No sideways scrolling |
+| Every page, the match and the demo in simulated phone windows: 390, 360 and 320 px upright, 844 × 390 sideways | No text cut off or outside the screen. Apart from the shirt numbers on the pitch (about 10 px) and the initials inside plain shields, no text is under 11 px. Only the attribute tables scroll sideways, with the name staying in view. At 320 px a long player history does too |
 
-Not tested: other browsers than Chromium, a real phone, screen readers, and saving when the file is opened directly in Safari or Firefox.
+Not tested: other browsers than Chromium, a real phone (only simulated screen sizes), screen readers, and saving when the file is opened directly in Safari or Firefox.
 
 ## How it is put together
 
@@ -120,7 +121,7 @@ Not tested: other browsers than Chromium, a real phone, screen readers, and savi
 | `core/` | The whole simulation. Plain functions on one JSON world, no interface code, seeded randomness |
 | `data/` | England pack, all other squads (`world.js`), clubs, leagues and formats, countries, name lists |
 | `store/saves.js` | IndexedDB, checkpoints, import and export |
-| `ui/` | Screens. They reuse the demo's tactics board, player cards, pitch and styles |
+| `ui/` | Screens. They reuse the demo's tactics board, player cards, pitch and styles. `phone.css` holds the phone layout and is loaded last |
 | `test/` | Tests, run with `npm test` |
 
 Rules to keep when changing it:

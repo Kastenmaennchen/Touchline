@@ -6,17 +6,17 @@ A football management game that runs in the browser. Pick a club, a country or b
 
 ## Play
 
-**[Play in the browser](https://kastenmaennchen.github.io/Touchline/)**. Nothing to install. A computer with Chrome or Edge works best.
+**[Play in the browser](https://kastenmaennchen.github.io/Touchline/)**. Nothing to install. It works on computers and fits phone screens, upright or sideways.
 
 Or keep your own copy:
 
 1. Download [`game/Touchline-Career.html`](game/Touchline-Career.html). On the file's page, use the download button at the top right.
-2. Open it on a computer in Chrome or Edge.
+2. Open it in Chrome or Edge. The file works best on a computer.
 3. Choose **New career**, or **Play demo** for a quick look.
 
 The file contains the whole game and works offline. Careers are saved in your browser, separately for the web version and the file, so keep the file in the same place. **Settings → Export to a file** makes a backup.
 
-It has been tested in Chromium browsers only, not in Safari, Firefox or on a phone.
+It has been tested in Chromium browsers only, including phone screen sizes, but not in Safari, Firefox or on a real phone.
 
 ## Work on the code
 

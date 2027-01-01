@@ -120,9 +120,9 @@ function Negotiate({ b }) {
 export const playerCols = (w) => [
   ['name', 'Player', 'minmax(170px,1.7fr)', (p) => (<><Face p={p} /><span className="who">{p.name}<small>{places(p).join(' / ')} · {age(w, p)}</small></span></>), (p) => p.name.split(' ').at(-1), 'person'],
   ['club', 'Club', 'minmax(110px,1fr)', (p) => (p.club ? (<><Crest club={w.clubs[p.club]} />{w.clubs[p.club].name}</>) : 'Free agent'), (p) => w.clubs[p.club]?.name || '', 'opt'],
-  ['abi', 'Ability', '118px', (p) => <Rated w={w} v={ability(p)} />, (p) => ability(p), '', '50px'],
+  ['abi', 'Ability', '118px', (p) => <Rated w={w} v={ability(p)} />, (p) => ability(p), '', '42px'],
   ['pot', 'Potential', '92px', (p) => <Stars n={starsFor(w, potentialOf(seen(w, p)))} title={'Estimated potential ' + seen(w, p).pot.join('–')} />, (p) => potentialOf(seen(w, p)), 'opt'],
-  ['price', 'Price', '72px', (p) => (p.club ? money(asking(w, p)) : 'Free'), (p) => (p.club ? asking(w, p) : 0), 'num', '48px'],
+  ['price', 'Price', '72px', (p) => (p.club ? money(asking(w, p)) : 'Free'), (p) => (p.club ? asking(w, p) : 0), 'num', '54px'],
   ['wage', 'Wage', '64px', (p) => money(demands(w, p, w.me.club).w), (p) => demands(w, p, w.me.club).w, 'num opt'],
 ]
 const starCol = (w, act) => [
